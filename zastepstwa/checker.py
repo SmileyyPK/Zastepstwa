@@ -30,10 +30,14 @@ def fetch_changes(config: Config) -> list[Change]:
     return changes
 
 
-def check(config: Config) -> list[Change]:
-    """Wysyła na Discorda tylko zmiany, o których jeszcze nie było powiadomienia."""
+def check(config: Config) -> tuple[list[Change], list[Change]]:
+    """Wysyła na Discorda tylko zmiany, o których jeszcze nie było powiadomienia.
+
+    Zwraca (nowe, wszystkie nadchodzące).
+    """
     seen = load_seen()
-    new = [c for c in fetch_changes(config) if c.key not in seen]
+    changes = fetch_changes(config)
+    new = [c for c in changes if c.key not in seen]
     if new:
         send_changes(config.webhook_url, new)
         # Zapisujemy dopiero po udanej wysyłce — przy błędzie spróbujemy ponownie.
@@ -41,4 +45,4 @@ def check(config: Config) -> list[Change]:
         log.info("Wysłano %d nowych zmian.", len(new))
     else:
         log.info("Brak nowych zmian.")
-    return new
+    return new, changes
