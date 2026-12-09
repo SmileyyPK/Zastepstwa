@@ -5,3 +5,5 @@ venv/
 .DS_Store
 config.json
 seen.json
+build/
+dist/

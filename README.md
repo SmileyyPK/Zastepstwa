@@ -43,6 +43,18 @@ i wysyła powiadomienie przez webhook, gdy pojawi się coś nowego dla Twojej kl
 ┃ Przedmiot: Historia   Nauczyciel / sala: Ewa Wiśniewska (s. 5)
 ```
 
+## 📥 Pobierz
+
+Gotowe wersje, bez instalowania Pythona ani Xcode, są w [Releases](https://github.com/SmileyyPK/zastepstwa/releases/latest) i na stronie [smileyypk.github.io](https://smileyypk.github.io):
+
+| System | Plik |
+|---|---|
+| macOS – Apple Silicon (M1 i nowsze) | [Zastepstwa-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-AppleSilicon.zip) |
+| macOS – Intel | [Zastepstwa-macOS-Intel.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-Intel.zip) |
+| Windows 10/11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
+
+Aplikacje nie są podpisane płatnym certyfikatem Apple ani Microsoft, więc przy pierwszym uruchomieniu system zapyta o zgodę: na macOS **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**, na Windows **Więcej informacji → Uruchom mimo to**.
+
 ## 🚀 Instalacja
 
 Potrzebny jest Python 3.10+ z Tk (na macOS: `brew install python-tk@3.12`).
