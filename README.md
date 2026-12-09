@@ -144,3 +144,7 @@ python -m unittest -v
 - Korzystaj z **własnego** konta i nie sprawdzaj częściej niż co 15 minut — to nie obciąża Librusa.
 - Nie udostępniaj adresu webhooka — każdy, kto go zna, może pisać na Twój kanał.
 - Librus nie ma oficjalnego API dla uczniów. Gdy zmieni wygląd strony, parser może wymagać poprawki.
+
+## 📄 Licencja
+
+MIT – możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze. Pełna treść jest w pliku [LICENSE](LICENSE).
