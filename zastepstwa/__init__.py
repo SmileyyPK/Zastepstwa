@@ -1,3 +1,9 @@
 """Powiadomienia o zastępstwach z Librusa na Discorda."""
 
-__version__ = "1.1.0"  # pokazywana w stopce okna; podbij razem z tagiem wydania
+try:  # plik dopisuje packaging/build.py na podstawie tagu wersji
+    from ._build_version import VERSION as __version__
+except ImportError:
+    __version__ = "1.1.0"
+
+REPO = "zastepstwa"  # github.com/SmileyyPK/<REPO>: stąd sprawdzanie aktualizacji
+APP_NAME = "Zastepstwa"  # nazwa plików w Releases
