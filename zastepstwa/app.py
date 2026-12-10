@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
+import webbrowser
 from datetime import date, datetime, timedelta
 
 import customtkinter as ctk
 
-from . import __version__, ui
+from . import APP_NAME, REPO, __version__, ui, updates
 from .checker import check
 from .discord import WEEKDAYS, send_test
 from .parser import Change
@@ -19,6 +20,7 @@ INTERVALS = {"15 min": 15, "30 min": 30, "1 godz.": 60, "2 godz.": 120}
 # Znacznik w dzienniku: (znak, kolor znaku)
 LOG_MARKS = {"info": ("›", DIM), "ok": ("✓", TEXT), "warn": ("!", RED), "error": ("×", RED)}
 PAD = 32  # margines okna
+UPDATE_EVERY_MS = 24 * 60 * 60 * 1000  # okno sprawdza Librusa całymi dniami, aktualizacje raz na dobę
 
 
 class App(ctk.CTk):
@@ -35,6 +37,8 @@ class App(ctk.CTk):
         self._next_at: datetime | None = None
         self._last_at: datetime | None = None  # tylko do wyświetlania („ostatnio 12:15”)
         self._busy = False
+        self._update_release: updates.Release | None = None
+        self._update_skipped = ""
 
         self._build_header()
         self._build_footer()
@@ -57,6 +61,8 @@ class App(ctk.CTk):
         if self.config_data.is_complete():
             self.auto_switch.select()
             self._toggle_auto()
+        if updates.auto_check_allowed():
+            self.after(3000, self._check_updates)
 
     # ---------- wygląd ----------
 
@@ -83,11 +89,24 @@ class App(ctk.CTk):
 
         # Status po prawej: „● Działa · następne sprawdzenie 12:30” albo „● Zatrzymane”
         chip = ctk.CTkFrame(header, fg_color=PANEL, border_width=1, border_color=ui.LINE_2, corner_radius=15)
-        chip.grid(row=0, column=2, rowspan=2, sticky="ne", pady=(6, 0))
+        chip.grid(row=0, column=3, rowspan=2, sticky="ne", pady=(6, 0))
         self.status_dot = ctk.CTkLabel(chip, text="●", font=font(11, mono=True), text_color=DIM, height=22)
         self.status_dot.pack(side="left", padx=(14, 6), pady=4)
         self.status_label = ctk.CTkLabel(chip, text="", font=font(11, mono=True), text_color=MUTED, height=22)
         self.status_label.pack(side="left", padx=(0, 14), pady=4)
+
+        # pigułka „nowa wersja” obok statusu: pokazywana dopiero, gdy GitHub ma nowsze wydanie
+        self.update_bar = ctk.CTkFrame(header, fg_color=RED_SOFT, border_width=1, border_color=ui.RED_LINE,
+                                       corner_radius=15)
+        self.update_text = ctk.CTkLabel(self.update_bar, text="", font=font(11, mono=True), text_color=TEXT,
+                                        height=22)
+        self.update_text.pack(side="left", padx=(14, 8), pady=4)
+        ctk.CTkButton(self.update_bar, text="Pobierz", command=self._download_update, width=64, height=22,
+                      corner_radius=11, fg_color=RED, hover_color=ui.RED_HOVER, text_color=ui.ON_RED,
+                      font=font(11, bold=True)).pack(side="left", pady=4)
+        ctk.CTkButton(self.update_bar, text="×", command=self._skip_update, width=22, height=22, corner_radius=11,
+                      fg_color="transparent", hover_color=ui.RED_SOFT_HOVER, text_color=MUTED,
+                      font=font(13, bold=True)).pack(side="left", padx=(4, 6), pady=4)
 
         ui.separator(self).pack(fill="x", padx=PAD, pady=(18, 18))
 
@@ -191,9 +210,56 @@ class App(ctk.CTk):
             row, text="LIBRUS → DISCORD · HASŁO W PĘKU KLUCZY SYSTEMU", font=font(11, mono=True),
             text_color=DIM, height=18,
         ).pack(side="left")
-        ctk.CTkLabel(row, text=f"v{__version__}", font=font(11, mono=True), text_color=DIM, height=18).pack(
-            side="right"
-        )
+        # numer wersji: kliknięcie sprawdza aktualizacje
+        self.version_label = ctk.CTkLabel(row, text=f"v{__version__}", font=font(11, mono=True), text_color=DIM,
+                                          height=18, cursor="hand2")
+        self.version_label.pack(side="right")
+        self.version_label.bind("<Button-1>", lambda _: self._check_updates(manual=True))
+        self.version_label.bind("<Enter>", lambda _: self.version_label.configure(text_color=RED))
+        self.version_label.bind("<Leave>", lambda _: self.version_label.configure(text_color=DIM))
+
+    # ---------- aktualizacje ----------
+
+    def _check_updates(self, manual: bool = False) -> None:
+        """Pyta GitHuba w tle; wynik odbiera pętla okna (tkinter nie lubi innych wątków)."""
+        if manual:
+            self._log("Sprawdzam aktualizacje…")
+        box: list = []
+        updates.check_in_background(REPO, APP_NAME, __version__, lambda found, error: box.append((found, error)))
+
+        def poll() -> None:
+            if not box:
+                self.after(300, poll)
+                return
+            found, error = box[0]
+            if found and (manual or found.version != self._update_skipped):
+                self._show_update(found)
+            if manual:
+                if found:
+                    self._log(f"Jest nowa wersja {found.version}.", "ok")
+                elif error:
+                    self._log(error, "error")
+                else:
+                    self._log(f"Masz najnowszą wersję ({__version__}).", "ok")
+            else:
+                self.after(UPDATE_EVERY_MS, self._check_updates)
+
+        self.after(300, poll)
+
+    def _show_update(self, release: updates.Release) -> None:
+        self._update_release = release
+        self.update_text.configure(text=f"Nowa wersja {release.version}")
+        self.update_bar.grid(row=0, column=2, rowspan=2, sticky="ne", padx=(0, 10), pady=(6, 0))
+
+    def _download_update(self) -> None:
+        if self._update_release:
+            webbrowser.open(self._update_release.download_url)
+        self.update_bar.grid_forget()
+
+    def _skip_update(self) -> None:
+        if self._update_release:
+            self._update_skipped = self._update_release.version
+        self.update_bar.grid_forget()
 
     def _show_password_placeholder(self) -> None:
         """Po zapisaniu pole hasła znów pokazuje „zapisane w pęku kluczy”.
