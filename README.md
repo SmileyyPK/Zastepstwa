@@ -63,6 +63,7 @@ Hasło leży w systemowym pęku kluczy, nie w pliku.
 | 🖥️ | **Okno aplikacji** | Ustawienia, test webhooka, „Sprawdź teraz”, lista nadchodzących zmian i log. |
 | ⏱️ | **Automatyczne sprawdzanie** | Co 15 min, 30 min, 1 godz. albo 2 godz. |
 | 🔑 | **Hasło w pęku kluczy** | Hasło trafia do systemowego sejfu (`keyring`), nigdy do pliku ani repozytorium. |
+| 🔔 | **Powiadomienie o aktualizacji** | Przy starcie i raz na dobę sprawdza na GitHubie, czy jest nowa wersja. Gdy jest, w nagłówku pojawia się przycisk **Pobierz**. Kliknij numer wersji w stopce, by sprawdzić od razu. |
 | 🤖 | **Tryb bez okna** | `--once` do uruchamiania z crona albo Harmonogramu zadań. |
 
 ## Jak to wygląda na Discordzie
@@ -118,7 +119,9 @@ Na Windowsie to samo ustawisz w **Harmonogramie zadań** (`Zastepstwa-Windows.ex
 
 - 🔑 **Hasło** jest tylko w systemowym pęku kluczy (Pęk kluczy na macOS, Menedżer poświadczeń na Windowsie).
 - 📂 **Ustawienia i lista wysłanych zmian** leżą w `~/.zastepstwa/` z uprawnieniami `600` (tylko Ty).
-- 🌐 **Połączenia:** tylko Librus (logowanie i plan lekcji) i Twój webhook na Discordzie.
+- 🌐 **Połączenia:** Librus (logowanie i plan lekcji), Twój webhook na Discordzie i jedno zapytanie do
+  `api.github.com` o najnowszą wersję aplikacji (bez żadnych Twoich danych). Automatyczne sprawdzanie
+  aktualizacji wyłączysz zmienną środowiskową `SMILEYY_NO_UPDATE_CHECK=1`.
 - 🔗 **Nie udostępniaj adresu webhooka:** każdy, kto go zna, może pisać na Twój kanał.
 - 🤝 Korzystaj z **własnego** konta i nie sprawdzaj częściej niż co 15 minut, żeby nie obciążać Librusa.
 - To nie jest aplikacja firmy Librus.
@@ -165,7 +168,8 @@ zastepstwa/
 ├── parser.py     // czytanie zmian z planu (BeautifulSoup)
 ├── checker.py    // nowe zmiany → Discord
 ├── discord.py    // webhook i embedy
-└── storage.py    // ustawienia, keyring, seen.json
+├── storage.py    // ustawienia, keyring, seen.json
+└── updates.py    // sprawdzanie aktualizacji (GitHub Releases)
 ```
 
 ```
@@ -186,6 +190,10 @@ zastepstwa/
 4. `discord.py` wysyła nowe zmiany jako embedy.
 
 Sieć działa w osobnym wątku (`threading`), więc okno nie zamarza podczas sprawdzania.
+
+`updates.py` pobiera `releases/latest` z API GitHuba, porównuje numer wersji z tagiem, z którego zbudowano
+aplikację, i wybiera plik dla Twojego systemu. Uruchomiona ze źródeł aplikacja sprawdza aktualizacje tylko
+po kliknięciu numeru wersji.
 
 ## Wydawanie nowej wersji
 
