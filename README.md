@@ -1,36 +1,71 @@
-<div align="center">
+<p align="center">
+  <img src="assets/icon.svg" width="128" height="128" alt="Ikona Zastępstw">
+</p>
 
-# 🔔 Zastępstwa
+<h1 align="center">Zastępstwa</h1>
 
-**Zastępstwa i odwołane lekcje z Librusa prosto na Twojego Discorda.**
+<p align="center">
+  <b>Zastępstwa i odwołane lekcje z Librusa prosto na Twojego Discorda.</b><br>
+  Aplikacja regularnie zagląda do planu lekcji w Librusie Synergia i wysyła powiadomienie, gdy pojawi się coś nowego.
+</p>
 
-Aplikacja w Pythonie, która co godzinę zagląda do planu lekcji w Librusie Synergia
-i wysyła powiadomienie przez webhook, gdy pojawi się coś nowego dla Twojej klasy.
+<p align="center">
+  <a href="https://github.com/SmileyyPK/zastepstwa/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/zastepstwa?label=wydanie&color=ff2a3d" alt="Najnowsze wydanie"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-111?logo=apple" alt="macOS">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 i 11">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/BeautifulSoup-scraping-4B8BBE" alt="BeautifulSoup">
+  <img src="https://img.shields.io/badge/Discord-webhook-5865F2?logo=discord&logoColor=white" alt="Discord">
+  <a href="https://github.com/SmileyyPK/zastepstwa/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/zastepstwa/actions/workflows/tests.yml/badge.svg" alt="Testy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencja-MIT-blue" alt="Licencja MIT"></a>
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![requests](https://img.shields.io/badge/requests-HTTP-2C5BB4)
-![BeautifulSoup](https://img.shields.io/badge/BeautifulSoup-scraping-4B8BBE)
-![Discord](https://img.shields.io/badge/Discord-webhook-5865F2?logo=discord&logoColor=white)
-![customtkinter](https://img.shields.io/badge/customtkinter-UI-1F6AA5)
-
-</div>
+<p align="center">
+  <a href="https://smileyypk.github.io/"><b>smileyypk.github.io</b></a> · wszystkie moje aplikacje w jednym miejscu
+</p>
 
 ---
 
-## ✨ Co potrafi
+## W skrócie
+
+| Krok | Co robisz |
+|:---:|---|
+| **1** | Tworzysz webhook na swoim kanale Discorda i wklejasz jego adres do aplikacji. |
+| **2** | Wpisujesz login i hasło do Librusa Synergia i klikasz **💾 Zapisz**. |
+| **3** | Włączasz **Sprawdzaj automatycznie** (co 15 min – 2 godz.). |
+
+Od teraz każde zastępstwo i odwołana lekcja przychodzi na Discorda jako kolorowa karta, i to tylko raz.
+Hasło leży w systemowym pęku kluczy, nie w pliku.
+
+## Spis treści
+
+- [Funkcje](#funkcje)
+- [Jak to wygląda na Discordzie](#jak-to-wygląda-na-discordzie)
+- [Pobierz](#-pobierz)
+- [Pierwsze uruchomienie](#pierwsze-uruchomienie)
+- [Jak używać](#jak-używać)
+- [Prywatność i bezpieczeństwo](#prywatność-i-bezpieczeństwo)
+- [Rozwiązywanie problemów](#rozwiązywanie-problemów)
+- [Budowanie ze źródeł](#budowanie-ze-źródeł)
+- [Jak to działa (architektura)](#jak-to-działa-architektura)
+- [Wydawanie nowej wersji](#wydawanie-nowej-wersji)
+- [Odinstalowanie](#odinstalowanie)
+- [Licencja](#licencja)
+
+## Funkcje
 
 | | Funkcja | Opis |
 |---|---|---|
 | 🔐 | **Logowanie do Librusa** | Przechodzi ten sam formularz co przeglądarka (`requests.Session`). |
-| 🕵️ | **Web scraping planu lekcji** | `BeautifulSoup` wyszukuje lekcje oznaczone jako *zastępstwo*, *odwołane* itp. |
+| 🕵️ | **Czytanie planu lekcji** | `BeautifulSoup` wyszukuje lekcje oznaczone jako *zastępstwo*, *odwołane* itp. |
 | 💬 | **Powiadomienia na Discordzie** | Kolorowe karty (embedy): dzień, godzina, przedmiot, nauczyciel, sala. |
-| 🧠 | **Bez spamu** | Pamięta, o czym już powiadomiło — każda zmiana przychodzi tylko raz. |
-| 🖥️ | **Aplikacja okienkowa** | Ustawienia, test webhooka, „Sprawdź teraz”, lista nadchodzących zmian i log. |
-| ⏱️ | **Automatyczne sprawdzanie** | Co 15 min / 30 min / 1 godz. / 2 godz. — Ty wybierasz. |
+| 🧠 | **Bez spamu** | Pamięta, o czym już powiadomiło, więc każda zmiana przychodzi tylko raz. |
+| 🖥️ | **Okno aplikacji** | Ustawienia, test webhooka, „Sprawdź teraz”, lista nadchodzących zmian i log. |
+| ⏱️ | **Automatyczne sprawdzanie** | Co 15 min, 30 min, 1 godz. albo 2 godz. |
 | 🔑 | **Hasło w pęku kluczy** | Hasło trafia do systemowego sejfu (`keyring`), nigdy do pliku ani repozytorium. |
-| 🤖 | **Tryb bez okna** | `--once` do uruchamiania z crona albo harmonogramu zadań. |
+| 🤖 | **Tryb bez okna** | `--once` do uruchamiania z crona albo Harmonogramu zadań. |
 
-## 📸 Jak to wygląda na Discordzie
+## Jak to wygląda na Discordzie
 
 ```
 🔔 Nowe zmiany w planie lekcji: 2
@@ -45,52 +80,93 @@ i wysyła powiadomienie przez webhook, gdy pojawi się coś nowego dla Twojej kl
 
 ## 📥 Pobierz
 
-Gotowe wersje, bez instalowania Pythona ani Xcode, są w [Releases](https://github.com/SmileyyPK/zastepstwa/releases/latest) i na stronie [smileyypk.github.io](https://smileyypk.github.io):
+Gotowe wersje, bez instalowania Pythona, są w [Releases](https://github.com/SmileyyPK/zastepstwa/releases/latest)
+i na stronie [smileyypk.github.io](https://smileyypk.github.io):
 
 | System | Plik |
 |---|---|
 | macOS – Apple Silicon (M1 i nowsze) | [Zastepstwa-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-AppleSilicon.zip) |
 | macOS – Intel | [Zastepstwa-macOS-Intel.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-Intel.zip) |
-| Windows 10/11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
+| Windows 10 i 11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
 
-Aplikacje nie są podpisane płatnym certyfikatem Apple ani Microsoft, więc przy pierwszym uruchomieniu system zapyta o zgodę: na macOS **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**, na Windows **Więcej informacji → Uruchom mimo to**.
+## Pierwsze uruchomienie
 
-## 🚀 Instalacja
+1. **Ostrzeżenie systemu.** Aplikacja nie jest podpisana płatnym certyfikatem, więc za pierwszym razem:
+   na macOS **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**, na Windowsie
+   **Więcej informacji → Uruchom mimo to**.
+2. **Webhook na Discordzie.** Na swoim serwerze: **Ustawienia kanału → Integracje → Webhooki → Nowy webhook**,
+   a potem **Kopiuj adres URL webhooka**. Wklej go w aplikacji i kliknij **🧪 Test webhooka**.
+3. **Logowanie.** Wpisz **login do Synergii** (np. `1234567u`) i hasło, kliknij **💾 Zapisz**.
+4. **macOS może zapytać o dostęp do pęku kluczy** przy zapisie hasła. Zgódź się (**Zawsze zezwalaj**).
 
-Potrzebny jest Python 3.10+ z Tk (na macOS: `brew install python-tk@3.12`).
+> 💡 Najlepiej załóż prywatny serwer albo kanał tylko dla siebie: plan lekcji to Twoje dane.
 
-```bash
-git clone https://github.com/SmileyyPK/zastepstwa.git
-cd zastepstwa
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
+## Jak używać
 
-## 🔗 Webhook na Discordzie
+- **Sprawdź teraz** – jedno sprawdzenie od razu. Wynik widać w liście nadchodzących zmian i w logu.
+- **Sprawdzaj automatycznie** – sprawdzanie co wybrany czas, dopóki aplikacja działa.
 
-1. Na swoim serwerze: **Ustawienia kanału → Integracje → Webhooki → Nowy webhook**.
-2. Kliknij **Kopiuj adres URL webhooka**.
-3. Wklej go w aplikacji i kliknij **🧪 Test webhooka**.
-
-> 💡 Najlepiej załóż prywatny serwer albo kanał tylko dla siebie — plan lekcji to Twoje dane.
-
-## 🛠️ Użycie
-
-```bash
-python -m zastepstwa          # aplikacja okienkowa
-python -m zastepstwa --once   # jedno sprawdzenie bez okna
-```
-
-W aplikacji wpisz **login do Synergii** (np. `1234567u`), hasło i adres webhooka,
-kliknij **💾 Zapisz**, a potem włącz **Sprawdzaj automatycznie**.
-
-Sprawdzanie w tle bez otwartego okna (cron, co godzinę):
+Sprawdzanie bez okna (np. z crona co godzinę):
 
 ```cron
 0 * * * * cd ~/zastepstwa && .venv/bin/python -m zastepstwa --once
 ```
 
-## ⚙️ Jak to działa
+Na Windowsie to samo ustawisz w **Harmonogramie zadań** (`Zastepstwa-Windows.exe --once`).
+
+## Prywatność i bezpieczeństwo
+
+- 🔑 **Hasło** jest tylko w systemowym pęku kluczy (Pęk kluczy na macOS, Menedżer poświadczeń na Windowsie).
+- 📂 **Ustawienia i lista wysłanych zmian** leżą w `~/.zastepstwa/` z uprawnieniami `600` (tylko Ty).
+- 🌐 **Połączenia:** tylko Librus (logowanie i plan lekcji) i Twój webhook na Discordzie.
+- 🔗 **Nie udostępniaj adresu webhooka:** każdy, kto go zna, może pisać na Twój kanał.
+- 🤝 Korzystaj z **własnego** konta i nie sprawdzaj częściej niż co 15 minut, żeby nie obciążać Librusa.
+- To nie jest aplikacja firmy Librus.
+
+## Rozwiązywanie problemów
+
+**Błąd logowania**
+- Sprawdź login (z literą na końcu, np. `1234567u`) i hasło: zaloguj się nimi na stronie Synergii.
+
+**Nic nie przychodzi na Discorda**
+- Kliknij **🧪 Test webhooka**. Jeśli test nie dochodzi, skopiuj adres webhooka jeszcze raz.
+- Zmiany, o których już było powiadomienie, nie przychodzą drugi raz. Lista wysłanych jest w `~/.zastepstwa/seen.json`.
+
+**Zmiany przestały być wykrywane**
+- Librus nie ma oficjalnego API dla uczniów. Gdy zmieni wygląd strony planu, czytanie planu może wymagać
+  poprawki. Zgłoś to w [Issues](https://github.com/SmileyyPK/zastepstwa/issues).
+
+## Budowanie ze źródeł
+
+**Wymagania:** Python 3.10+ z Tk (na macOS: `brew install python-tk@3.12`).
+
+```bash
+git clone https://github.com/SmileyyPK/zastepstwa.git
+cd zastepstwa
+python3.12 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m zastepstwa          # aplikacja okienkowa
+python -m zastepstwa --once   # jedno sprawdzenie bez okna
+python -m unittest -v         # testy
+```
+
+Wersja do pobrania: `pip install pyinstaller` i `python packaging/build.py`.
+
+Testy sprawdzają czytanie planu lekcji na zapisanej stronie z Librusa (`tests/fixtures/plan_lekcji.html`),
+wybieranie tylko nowych zmian i budowanie kart na Discorda.
+
+## Jak to działa (architektura)
+
+```
+zastepstwa/
+├── __main__.py   // start: okno albo --once
+├── app.py        // interfejs (customtkinter)
+├── librus.py     // logowanie i pobieranie planu (requests)
+├── parser.py     // czytanie zmian z planu (BeautifulSoup)
+├── checker.py    // nowe zmiany → Discord
+├── discord.py    // webhook i embedy
+└── storage.py    // ustawienia, keyring, seen.json
+```
 
 ```
  ┌──────────┐  requests   ┌─────────────────┐  BeautifulSoup  ┌──────────────┐
@@ -104,47 +180,34 @@ Sprawdzanie w tle bez otwartego okna (cron, co godzinę):
 ```
 
 1. `librus.py` loguje się do Librusa i pobiera stronę planu lekcji na bieżący i kolejne tygodnie.
-2. `parser.py` szuka w tabeli `table.plan-lekcji` komórek z etykietą `div.plan-lekcji-info`
-   i czyta szczegóły z dymka (atrybut `title`).
+2. `parser.py` szuka w tabeli `table.plan-lekcji` komórek z etykietą `div.plan-lekcji-info` i czyta szczegóły
+   z dymka (atrybut `title`).
 3. `checker.py` odrzuca to, o czym już było powiadomienie (`~/.zastepstwa/seen.json`).
 4. `discord.py` wysyła nowe zmiany jako embedy.
 
-## 🧠 Czego się tu nauczysz
+Sieć działa w osobnym wątku (`threading`), więc okno nie zamarza podczas sprawdzania.
 
-- **`requests`** — sesje, ciasteczka, formularze POST, odpowiedzi JSON.
-- **`BeautifulSoup`** — selektory CSS (`select`, `select_one`), atrybuty, czyszczenie tekstu.
-- **Webhooki** — jak jednym POST-em wysłać wiadomość na Discorda.
-- **`customtkinter` + `threading`** — nowoczesne okno, które nie zamarza podczas pracy sieci.
-- **Bezpieczeństwo** — hasła w `keyring`, pliki z uprawnieniami `600`, sekrety poza gitem.
+## Wydawanie nowej wersji
 
-## 📁 Struktura projektu
-
-```
-zastepstwa/
-├── __main__.py   # start: okno albo --once
-├── app.py        # interfejs (customtkinter)
-├── librus.py     # logowanie i pobieranie planu (requests)
-├── parser.py     # scraping zmian (BeautifulSoup)
-├── checker.py    # nowe zmiany -> Discord
-├── discord.py    # webhook i embedy
-└── storage.py    # ustawienia, keyring, seen.json
-tests/
-├── fixtures/plan_lekcji.html
-└── test_*.py
-```
-
-## 🧪 Testy
+Workflow [`release.yml`](.github/workflows/release.yml) buduje wersje na macOS (Apple Silicon i Intel)
+i Windows, testuje spakowaną aplikację i publikuje pliki w Releases:
 
 ```bash
-python -m unittest -v
+git tag v1.1.1
+git push --tags
 ```
 
-## ⚠️ Dobre praktyki
+## Odinstalowanie
 
-- Korzystaj z **własnego** konta i nie sprawdzaj częściej niż co 15 minut — to nie obciąża Librusa.
-- Nie udostępniaj adresu webhooka — każdy, kto go zna, może pisać na Twój kanał.
-- Librus nie ma oficjalnego API dla uczniów. Gdy zmieni wygląd strony, parser może wymagać poprawki.
+1. Wyłącz **Sprawdzaj automatycznie** i zamknij aplikację (usuń też wpis z crona albo Harmonogramu zadań, jeśli był).
+2. Usuń `Zastepstwa.app` z **Aplikacji** albo plik `Zastepstwa-Windows.exe`.
+3. Usuń ustawienia: folder `~/.zastepstwa`.
+4. Usuń hasło z pęku kluczy (Pęk kluczy / Menedżer poświadczeń, wpis „zastepstwa-librus”).
 
-## 📄 Licencja
+## Licencja
 
-MIT – możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze. Pełna treść jest w pliku [LICENSE](LICENSE).
+[MIT](LICENSE): możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze.
+
+---
+
+<p align="center">Zrobione przez <a href="https://smileyypk.github.io">Smileyy</a> · więcej aplikacji na <a href="https://smileyypk.github.io">smileyypk.github.io</a></p>
