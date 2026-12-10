@@ -25,7 +25,11 @@ ENTRY = "packaging/entry.py"
 BUNDLE_ID = "pl.smileyy.zastepstwa"
 WINDOWED = True          # False = program konsolowy (okno terminala)
 MENU_BAR_APP = False      # macOS: bez ikony w Docku, tylko w pasku menu
-EXTRA_ARGS = ['--collect-data', 'customtkinter']
+ASSETS = Path(__file__).resolve().parent.parent / "zastepstwa" / "assets"
+EXTRA_ARGS = ['--collect-data', 'customtkinter',
+              # czcionki (Space Grotesk, JetBrains Mono + licencje OFL) i ikony okna; ścieżka
+              # bezwzględna, bo względną PyInstaller liczy od katalogu --specpath (build/)
+              '--add-data', f'{ASSETS}{os.pathsep}zastepstwa/assets']
 MAC_ARGS = []
 WIN_ARGS = []
 MAC_PLIST = {}

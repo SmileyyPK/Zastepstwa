@@ -14,8 +14,13 @@ if os.environ.get("SMOKE_TEST"):  # CI: czy spakowana aplikacja ma wszystkie mod
     import zastepstwa.app  # noqa: F401
     import zastepstwa.checker  # noqa: F401
 
+    from zastepstwa import fonts, ui
+
     backend = keyring.get_keyring()
-    print("Tcl/Tk", tkinter.Tcl().eval("info patchlevel"), "| keyring:", type(backend).__name__)
-    sys.exit(1 if "fail" in type(backend).__module__ else 0)
+    font_files = list(fonts.FONT_DIR.glob("*.ttf"))
+    icons_ok = (ui.ASSETS / "icon-32.png").exists() and (ui.ASSETS / "icon.ico").exists()
+    print("Tcl/Tk", tkinter.Tcl().eval("info patchlevel"), "| keyring:", type(backend).__name__,
+          "| czcionki:", len(font_files), "zarejestrowane:", fonts.load_fonts(), "| ikony:", icons_ok)
+    sys.exit(1 if "fail" in type(backend).__module__ or len(font_files) < 4 or not icons_ok else 0)
 
 main()
