@@ -64,7 +64,7 @@ The password lives in the system keychain, not in a file.
 | 🧠 | **No spam** | Remembers what it has already reported, so every change arrives only once. |
 | 🖥️ | **App window** | Settings, webhook test, **Check now**, a list of upcoming changes and a log. |
 | ⏱️ | **Automatic checks** | Every 15 min, 30 min, 1 h or 2 h while the window is open. |
-| 🔑 | **Password in the keychain** | The password goes to the system vault (`keyring`), never to a file or the repository. |
+| 🔑 | **Password in the keychain** | The password goes to the system vault (macOS: `security` tool, Windows: `keyring`), never to a file or the repository. |
 | 🌍 | **English or Polish** | The interface is in English by default; switch to Polish under **Language** in the settings. |
 | 🔔 | **Update notice** | At startup and once a day it checks GitHub for a new version. If there is one, a **Download** button appears in the header. Click the version number in the footer to check right away. |
 | 🤖 | **Headless mode** | `--once` for running from cron or Task Scheduler. |
@@ -106,7 +106,9 @@ and on [smileyypk.github.io](https://smileyypk.github.io):
 3. **Sign-in.** Enter your **Synergia login** (e.g. `1234567u`) **or** the **email of your LIBRUS account**
    (the one used in the Librus mobile app), then the password, and click **Save**. With an email the app
    uses the first Synergia account linked to that LIBRUS account.
-4. **macOS may ask for keychain access** when saving the password. Allow it (**Always Allow**).
+4. **macOS keychain.** The password is saved with the system `security` tool, so new versions read it
+   without asking for the “login” keychain password. Updating from 1.5.0 or older asks **once** to move
+   the old entry: click **Always Allow**.
 
 > 💡 Best to use a private server or a channel just for you: your timetable is your data.
 
@@ -156,6 +158,13 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
 - Synergia login: check it (with the letter at the end, e.g. `1234567u`) and the password by signing in on the Synergia website.
 - LIBRUS account email: check it by signing in at portal.librus.pl. The Synergia password from school does not work here.
 - “No Synergia account is linked”: add your Synergia account to the LIBRUS account (portal or mobile app) first.
+- “Librus wants a CAPTCHA”: after several failed attempts the portal asks for a CAPTCHA. Sign in once at
+  portal.librus.pl in a browser, then click **Check now** again.
+- “Stopped at an unexpected page”: the portal shows something to accept (e.g. new terms). Sign in at
+  portal.librus.pl in a browser, accept it, and try again. The page name in the message helps with a bug report.
+
+**macOS asks for the “login” keychain password**
+- Only once after updating from 1.5.0 or older: click **Always Allow**. Later versions don't ask.
 
 **Nothing arrives on Discord**
 - Click **Send test**. If the test doesn't arrive, copy the webhook URL again.
@@ -243,7 +252,8 @@ git push --tags
 1. Click **Stop** and close the app (also remove the cron or Task Scheduler entry, if you made one).
 2. Delete `Zastepstwa.app` from **Applications** or the `Zastepstwa-Windows.exe` file.
 3. Delete the settings: the `~/.zastepstwa` folder.
-4. Remove the password from the keychain (Keychain Access / Credential Manager, entry “zastepstwa-librus”).
+4. Remove the password from the keychain: on macOS entries “zastepstwa-librus-mac” and “zastepstwa-librus”
+   in Keychain Access, on Windows “zastepstwa-librus” in Credential Manager.
 
 ## License
 
