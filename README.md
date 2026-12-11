@@ -133,6 +133,10 @@ On Windows set up the same thing in **Task Scheduler** (`Zastepstwa-Windows.exe 
 
 Settings are stored in `~/.zastepstwa/config.json` (the language as `"language": "en"` or `"pl"`).
 
+**Started from [SmileyyHub](https://github.com/SmileyyPK/SmileyyHub).** The hub passes `--language en|pl`
+(saved like the **Language** switch) and, for **Open full settings**, `--settings`: the window opens, the three
+settings cards flash red and the cursor goes to the first empty field. `--once` works as before.
+
 ## Privacy and security
 
 - 🔑 **The password** is only in the system keychain (Keychain on macOS, Credential Manager on Windows).
