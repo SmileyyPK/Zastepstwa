@@ -14,6 +14,7 @@ from typing import Callable
 import customtkinter as ctk
 
 from . import fonts
+from .i18n import t
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 
@@ -210,18 +211,20 @@ class Segmented(ctk.CTkFrame):
     Ma get()/set() jak CTkSegmentedButton, więc reszta kodu się nie zmienia.
     """
 
-    def __init__(self, master: tk.Misc, values: list[str], height: int = 36) -> None:
+    def __init__(self, master: tk.Misc, values: list[str], height: int = 36,
+                 command: Callable[[str], None] | None = None) -> None:
         super().__init__(
             master, height=height, corner_radius=height // 2, border_width=1, fg_color=PANEL_2, border_color=LINE_2
         )
         inner = height - 8
         self._value = ""
+        self._command = command  # wołane po kliknięciu opcji (nie przy set() z kodu)
         self._font, self._font_bold = font(12), font(12, bold=True)
         self._buttons: dict[str, ctk.CTkButton] = {}
         for i, value in enumerate(values):
             button = ctk.CTkButton(
                 self, text=value, width=20, height=inner, corner_radius=inner // 2, border_width=0,
-                font=self._font, command=lambda v=value: self.set(v),
+                font=self._font, command=lambda v=value: self._clicked(v),
             )
             left = 4 if i == 0 else 1
             right = 4 if i == len(values) - 1 else 1
@@ -236,6 +239,11 @@ class Segmented(ctk.CTkFrame):
     def set(self, value: str) -> None:
         self._value = value
         self._restyle()
+
+    def _clicked(self, value: str) -> None:
+        self.set(value)
+        if self._command:
+            self._command(value)
 
     def _restyle(self) -> None:
         for value, button in self._buttons.items():
@@ -275,7 +283,7 @@ class StartButton(ctk.CTkButton):
     def _restyle(self) -> None:
         if self._running:  # działa -> miękka czerwień (jak „Try it” na stronie)
             self.configure(
-                text="Stop", fg_color=RED_SOFT, hover_color=RED_SOFT_HOVER, border_color=RED_LINE, text_color=RED
+                text=t("stop"), fg_color=RED_SOFT, hover_color=RED_SOFT_HOVER, border_color=RED_LINE, text_color=RED
             )
         else:
-            self.configure(text="Start", fg_color=RED, hover_color=RED_HOVER, border_color=RED, text_color=ON_RED)
+            self.configure(text=t("start"), fg_color=RED, hover_color=RED_HOVER, border_color=RED, text_color=ON_RED)

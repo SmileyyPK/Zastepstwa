@@ -6,6 +6,8 @@ from datetime import date, timedelta
 
 import requests
 
+from .i18n import t
+
 API_URL = "https://api.librus.pl"
 SYNERGIA_URL = "https://synergia.librus.pl"
 LOGIN_PAGE = f"{SYNERGIA_URL}/loguj/portalRodzina"
@@ -35,7 +37,7 @@ class LibrusClient:
         """Przechodzi ten sam formularz logowania co przeglądarka."""
         s = self.session
         if s.get(API_URL, timeout=self.timeout).status_code == 503:
-            raise LibrusError("Librus ma przerwę techniczną. Spróbuję później.")
+            raise LibrusError(t("librus_maintenance"))
 
         s.get(LOGIN_PAGE, params={"v": "1"}, timeout=self.timeout)
         response = s.post(
@@ -46,19 +48,19 @@ class LibrusClient:
         try:
             payload = response.json()
         except ValueError:
-            raise LibrusError("Nieoczekiwana odpowiedź Librusa przy logowaniu.") from None
+            raise LibrusError(t("librus_unexpected")) from None
         if payload.get("status") == "error":
             errors = payload.get("errors") or [{}]
-            raise LibrusError(errors[0].get("message", "Błędny login lub hasło."))
+            raise LibrusError(errors[0].get("message", t("librus_bad_login")))
 
         s.get(AUTH_2FA_URL, timeout=self.timeout)
         if "DZIENNIKSID" not in s.cookies:
-            raise LibrusError("Logowanie nie powiodło się (brak ciasteczka sesji).")
+            raise LibrusError(t("librus_no_cookie"))
 
     def timetable_html(self, monday: date) -> str:
         """Zwraca surowy HTML planu lekcji dla tygodnia zaczynającego się w poniedziałek."""
         if monday.weekday() != 0:
-            raise ValueError("Tydzień musi zaczynać się w poniedziałek.")
+            raise ValueError(t("librus_monday"))
         week = f"{monday:%Y-%m-%d}_{monday + timedelta(days=6):%Y-%m-%d}"
         response = self.session.post(TIMETABLE_URL, data={"tydzien": week}, timeout=self.timeout)
         response.raise_for_status()

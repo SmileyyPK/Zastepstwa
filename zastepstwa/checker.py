@@ -6,6 +6,7 @@ import logging
 from datetime import date, timedelta
 
 from .discord import send_changes
+from .i18n import t
 from .librus import LibrusClient
 from .parser import Change, parse_changes
 from .storage import Config, load_seen, save_seen
@@ -42,7 +43,7 @@ def check(config: Config) -> tuple[list[Change], list[Change]]:
         send_changes(config.webhook_url, new)
         # Zapisujemy dopiero po udanej wysyłce — przy błędzie spróbujemy ponownie.
         save_seen(seen | {c.key for c in new})
-        log.info("Wysłano %d nowych zmian.", len(new))
+        log.info(t("cli_sent", count=len(new)))
     else:
-        log.info("Brak nowych zmian.")
+        log.info(t("cli_nothing_new"))
     return new, changes

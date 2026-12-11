@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup, Tag
 
+from .i18n import t
+
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
 
@@ -86,7 +88,7 @@ def parse_changes(html: str) -> list[Change]:
     soup = BeautifulSoup(html, "html.parser")
     table = soup.select_one("table.plan-lekcji")
     if table is None:
-        raise ParseError("Nie znaleziono planu lekcji — sesja mogła wygasnąć.")
+        raise ParseError(t("parse_no_timetable"))
 
     changes = []
     for row in table.select("tr.line1"):

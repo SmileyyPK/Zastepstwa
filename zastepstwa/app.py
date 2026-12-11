@@ -9,14 +9,15 @@ from datetime import date, datetime, timedelta
 
 import customtkinter as ctk
 
-from . import APP_NAME, REPO, __version__, ui, updates
+from . import APP_NAME, REPO, __version__, i18n, ui, updates
 from .checker import check
-from .discord import WEEKDAYS, send_test
+from .discord import send_test
+from .i18n import t
 from .parser import Change
 from .storage import Config, load_config, save_config
 from .ui import BG, BG_2, DIM, ERROR_TEXT, ICON_BG, MUTED, OK, PANEL, RED, RED_SOFT, TEXT, font
 
-INTERVALS = {"15 min": 15, "30 min": 30, "1 godz.": 60, "2 godz.": 120}
+INTERVALS = (15, 30, 60, 120)  # minuty; podpisy w i18n jako interval_<minuty>
 # Znacznik w dzienniku: (znak, kolor znaku)
 LOG_MARKS = {"info": ("›", DIM), "ok": ("✓", TEXT), "warn": ("!", RED), "error": ("×", RED)}
 PAD = 32  # margines okna
@@ -28,18 +29,35 @@ class App(ctk.CTk):
         ui.apply_theme()  # czcionki i kolory strony – przed utworzeniem okna
         super().__init__(fg_color=BG)
         ui.style_window(self)
-        self.title("Zastępstwa z Librusa")
-        self.geometry("1020x700")
-        self.minsize(960, 640)
+        self.geometry("1020x730")  # wysokość mieści wiersz „Język”
+        self.minsize(960, 670)
 
         self.config_data = load_config()
+        i18n.set_language(self.config_data.language)
         self._job: str | None = None
         self._next_at: datetime | None = None
         self._last_at: datetime | None = None  # tylko do wyświetlania („ostatnio 12:15”)
         self._busy = False
         self._update_release: updates.Release | None = None
         self._update_skipped = ""
+        self._update_visible = False
+        self._changes: list[Change] | None = None  # ostatnio pobrane (None = jeszcze nie sprawdzano)
+        self._log_entries: list[tuple[str, str, str]] = []  # (godzina, rodzaj, treść) – do odbudowy okna
 
+        self._build_ui()
+        self._fill_form()
+        self._update_status()
+        if self.config_data.is_complete():
+            self.auto_switch.select()
+            self._toggle_auto()
+        if updates.auto_check_allowed():
+            self.after(3000, self._check_updates)
+
+    # ---------- wygląd ----------
+
+    def _build_ui(self) -> None:
+        """Składa całe okno w bieżącym języku (także po zmianie języka)."""
+        self.title(t("window_title"))
         self._build_header()
         self._build_footer()
         body = ctk.CTkFrame(self, fg_color="transparent")
@@ -56,16 +74,6 @@ class App(ctk.CTk):
         self._build_changes(right)
         self._build_log(right)
 
-        self._fill_form()
-        self._update_status()
-        if self.config_data.is_complete():
-            self.auto_switch.select()
-            self._toggle_auto()
-        if updates.auto_check_allowed():
-            self.after(3000, self._check_updates)
-
-    # ---------- wygląd ----------
-
     def _build_header(self) -> None:
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.pack(fill="x", padx=PAD, pady=(22, 0))
@@ -77,11 +85,11 @@ class App(ctk.CTk):
         )
         title = ctk.CTkFrame(header, fg_color="transparent")
         title.grid(row=0, column=1, sticky="w")
-        ctk.CTkLabel(title, text="Zastępstwa", font=font(30, bold=True), text_color=TEXT, height=38).pack(side="left")
+        ctk.CTkLabel(title, text=t("app_name"), font=font(30, bold=True), text_color=TEXT, height=38).pack(side="left")
         ctk.CTkLabel(title, text=".", font=font(30, bold=True), text_color=RED, height=38).pack(side="left")
         ctk.CTkLabel(
             header,
-            text="Sprawdza plan lekcji w Librusie i wysyła nowe zmiany na Discorda.",
+            text=t("tagline"),
             font=font(13),
             text_color=MUTED,
             height=20,
@@ -101,7 +109,7 @@ class App(ctk.CTk):
         self.update_text = ctk.CTkLabel(self.update_bar, text="", font=font(11, mono=True), text_color=TEXT,
                                         height=22)
         self.update_text.pack(side="left", padx=(14, 8), pady=4)
-        ctk.CTkButton(self.update_bar, text="Pobierz", command=self._download_update, width=64, height=22,
+        ctk.CTkButton(self.update_bar, text=t("download"), command=self._download_update, width=64, height=22,
                       corner_radius=11, fg_color=RED, hover_color=ui.RED_HOVER, text_color=ui.ON_RED,
                       font=font(11, bold=True)).pack(side="left", pady=4)
         ctk.CTkButton(self.update_bar, text="×", command=self._skip_update, width=22, height=22, corner_radius=11,
@@ -127,46 +135,51 @@ class App(ctk.CTk):
             )
             widget.grid(row=r, column=1, sticky="ew", padx=(0, 20), pady=pady)
 
-        librus, _ = section("01", "Librus")
-        self.login_entry = ui.entry(librus, placeholder_text="login do Synergii, np. 1234567u")
-        self.password_entry = ui.entry(librus, show="•", placeholder_text="zapisane w pęku kluczy")
-        row(librus, 1, "Login", self.login_entry)
-        row(librus, 2, "Hasło", self.password_entry, last=True)
+        librus, _ = section("01", t("section_librus"))
+        self.login_entry = ui.entry(librus, placeholder_text=t("login_placeholder"))
+        self.password_entry = ui.entry(librus, show="•", placeholder_text=t("password_placeholder"))
+        row(librus, 1, t("login"), self.login_entry)
+        row(librus, 2, t("password"), self.password_entry, last=True)
 
-        discord, head = section("02", "Discord")
-        ui.ghost_button(head, "Wyślij test", self._test_webhook, height=28, size=12, width=96).pack(side="right")
+        discord, head = section("02", t("section_discord"))
+        ui.ghost_button(head, t("send_test"), self._test_webhook, height=28, size=12, width=96).pack(side="right")
         self.webhook_entry = ui.entry(discord, placeholder_text="https://discord.com/api/webhooks/…")
-        row(discord, 1, "Webhook", self.webhook_entry, last=True)
+        row(discord, 1, t("webhook"), self.webhook_entry, last=True)
 
-        schedule, _ = section("03", "Harmonogram")
-        self.interval_menu = ui.Segmented(schedule, values=list(INTERVALS))
+        schedule, _ = section("03", t("section_schedule"))
+        self._intervals = {t(f"interval_{m}"): m for m in INTERVALS}  # podpis -> minuty
+        self.interval_menu = ui.Segmented(schedule, values=list(self._intervals))
         self.weeks_menu = ui.Segmented(schedule, values=["1", "2", "3"])
-        row(schedule, 1, "Sprawdzaj co", self.interval_menu)
-        row(schedule, 2, "Tygodnie do przodu", self.weeks_menu)
+        self.language_menu = ui.Segmented(schedule, values=list(i18n.LANGUAGES.values()),
+                                          command=self._change_language)
+        self.language_menu.set(i18n.LANGUAGES[i18n.get_language()])
+        row(schedule, 1, t("check_every"), self.interval_menu)
+        row(schedule, 2, t("weeks_ahead"), self.weeks_menu)
+        row(schedule, 3, t("language"), self.language_menu)
         ctk.CTkLabel(
             schedule,
-            text="Start – sprawdza co wybrany czas, dopóki okno jest otwarte.",
+            text=t("schedule_hint"),
             font=font(11, mono=True),
             text_color=DIM,
             anchor="w",
             height=18,
-        ).grid(row=3, column=0, columnspan=2, sticky="w", padx=20, pady=(8, 18))
+        ).grid(row=4, column=0, columnspan=2, sticky="w", padx=20, pady=(8, 18))
 
     def _build_actions(self, parent: ctk.CTkFrame) -> None:
         bar = ctk.CTkFrame(parent, fg_color="transparent")
         bar.pack(side="bottom", fill="x")  # przyciski równo z dołem dziennika
         self.auto_switch = ui.StartButton(bar, command=self._toggle_auto)
         self.auto_switch.pack(side="left", fill="x", expand=True)
-        self.check_button = ui.ghost_button(bar, "Sprawdź teraz", self._check_now, width=136)
+        self.check_button = ui.ghost_button(bar, t("check_now"), self._check_now, width=136)
         self.check_button.pack(side="left", padx=(10, 0))
-        ui.ghost_button(bar, "Zapisz", self._save, width=92).pack(side="left", padx=(10, 0))
+        ui.ghost_button(bar, t("save"), self._save, width=92).pack(side="left", padx=(10, 0))
 
     def _build_changes(self, parent: ctk.CTkFrame) -> None:
         box = ui.card(parent)
         box.pack(fill="both", expand=True)
         head = ctk.CTkFrame(box, fg_color="transparent")
         head.pack(fill="x", padx=20, pady=(16, 12))
-        ui.section_label(head, "04", "Nadchodzące zmiany").pack(side="left")
+        ui.section_label(head, "04", t("section_changes")).pack(side="left")
         self.last_label = ctk.CTkLabel(head, text="", font=font(11, mono=True), text_color=DIM, height=18)
         self.last_label.pack(side="right")
         ui.separator(box).pack(fill="x", padx=1)
@@ -175,14 +188,14 @@ class App(ctk.CTk):
             scrollbar_button_color=PANEL, scrollbar_button_hover_color=ui.LINE_2,
         )
         self.changes_frame.pack(fill="both", expand=True, padx=6, pady=(0, 10))
-        self._show_changes(None)
+        self._show_changes(self._changes)
 
     def _build_log(self, parent: ctk.CTkFrame) -> None:
         box = ui.card(parent)
         box.pack(fill="x", pady=(14, 0))
         head = ctk.CTkFrame(box, fg_color="transparent")
         head.pack(fill="x", padx=20, pady=(14, 4))
-        ui.section_label(head, "05", "Dziennik").pack(side="left")
+        ui.section_label(head, "05", t("section_log")).pack(side="left")
         log_font = font(12, mono=True)
         line = log_font.metrics("linespace") + 4  # + spacing1 i spacing3
         self.log_box = ctk.CTkTextbox(
@@ -207,7 +220,7 @@ class App(ctk.CTk):
         row = ctk.CTkFrame(footer, fg_color="transparent")
         row.pack(fill="x", padx=PAD, pady=7)
         ctk.CTkLabel(
-            row, text="LIBRUS → DISCORD · HASŁO W PĘKU KLUCZY SYSTEMU", font=font(11, mono=True),
+            row, text=t("footer"), font=font(11, mono=True),
             text_color=DIM, height=18,
         ).pack(side="left")
         # numer wersji: kliknięcie sprawdza aktualizacje
@@ -223,7 +236,7 @@ class App(ctk.CTk):
     def _check_updates(self, manual: bool = False) -> None:
         """Pyta GitHuba w tle; wynik odbiera pętla okna (tkinter nie lubi innych wątków)."""
         if manual:
-            self._log("Sprawdzam aktualizacje…")
+            self._log(t("log_checking_updates"))
         box: list = []
         updates.check_in_background(REPO, APP_NAME, __version__, lambda found, error: box.append((found, error)))
 
@@ -236,11 +249,11 @@ class App(ctk.CTk):
                 self._show_update(found)
             if manual:
                 if found:
-                    self._log(f"Jest nowa wersja {found.version}.", "ok")
+                    self._log(t("log_update_found", version=found.version), "ok")
                 elif error:
                     self._log(error, "error")
                 else:
-                    self._log(f"Masz najnowszą wersję ({__version__}).", "ok")
+                    self._log(t("log_up_to_date", version=__version__), "ok")
             else:
                 self.after(UPDATE_EVERY_MS, self._check_updates)
 
@@ -248,17 +261,20 @@ class App(ctk.CTk):
 
     def _show_update(self, release: updates.Release) -> None:
         self._update_release = release
-        self.update_text.configure(text=f"Nowa wersja {release.version}")
+        self._update_visible = True
+        self.update_text.configure(text=t("new_version", version=release.version))
         self.update_bar.grid(row=0, column=2, rowspan=2, sticky="ne", padx=(0, 10), pady=(6, 0))
 
     def _download_update(self) -> None:
         if self._update_release:
             webbrowser.open(self._update_release.download_url)
+        self._update_visible = False
         self.update_bar.grid_forget()
 
     def _skip_update(self) -> None:
         if self._update_release:
             self._update_skipped = self._update_release.version
+        self._update_visible = False
         self.update_bar.grid_forget()
 
     def _show_password_placeholder(self) -> None:
@@ -271,20 +287,20 @@ class App(ctk.CTk):
         except KeyError:  # fokus w oknie spoza tkintera
             focused = ""
         if not focused.startswith(str(self.password_entry)):
-            self.password_entry.configure(placeholder_text="zapisane w pęku kluczy")
+            self.password_entry.configure(placeholder_text=t("password_placeholder"))
 
     def _update_status(self) -> None:
         """Kropka i tekst statusu w nagłówku + godzina ostatniego sprawdzenia nad listą."""
         if self._job:
-            text = "Działa"
+            text = t("status_running")
             if self._next_at:
-                text += f" · następne sprawdzenie {self._next_at:%H:%M}"
+                text += t("status_next", time=f"{self._next_at:%H:%M}")
             self.status_dot.configure(text_color=OK)
         else:
-            text = "Zatrzymane"
+            text = t("status_stopped")
             self.status_dot.configure(text_color=DIM)
         self.status_label.configure(text=text)
-        self.last_label.configure(text=f"OSTATNIO {self._last_at:%H:%M}" if self._last_at else "")
+        self.last_label.configure(text=t("last_checked", time=f"{self._last_at:%H:%M}") if self._last_at else "")
 
     def _show_changes(self, changes: list[Change] | None) -> None:
         for child in self.changes_frame.winfo_children():
@@ -309,23 +325,23 @@ class App(ctk.CTk):
         box.pack(expand=True, pady=(70, 20))
         title = ctk.CTkFrame(box, fg_color="transparent")
         title.pack()
-        heading = "Brak zmian w planie" if checked else "Jeszcze nie sprawdzano"
+        heading = t("empty_checked") if checked else t("empty_unchecked")
         ctk.CTkLabel(title, text=heading, font=font(20, bold=True), text_color=TEXT).pack(side="left")
         ctk.CTkLabel(title, text=".", font=font(20, bold=True), text_color=RED).pack(side="left")
-        text = "Nowe zastępstwa pojawią się tutaj i na Discordzie." if checked else "Kliknij „Sprawdź teraz”."
+        text = t("empty_checked_hint") if checked else t("empty_unchecked_hint")
         ctk.CTkLabel(box, text=text, font=font(13), text_color=MUTED).pack(pady=(4, 0))
 
     @staticmethod
     def _day_label(iso_date: str) -> str:
-        """2026-12-09 -> „ŚRODA 09.12 · DZIŚ”."""
+        """2026-12-09 -> „WEDNESDAY 09.12 · TODAY” (po polsku „ŚRODA 09.12 · DZIŚ”)."""
         try:
             day = datetime.strptime(iso_date, "%Y-%m-%d").date()
         except ValueError:
             return iso_date.upper()
-        label = f"{WEEKDAYS[day.weekday()]} {day:%d.%m}"
+        label = f"{i18n.weekdays()[day.weekday()]} {day:%d.%m}"
         delta = (day - date.today()).days
         if delta in (0, 1):
-            label += " · " + ("dziś", "jutro")[delta]
+            label += " · " + (t("today"), t("tomorrow"))[delta]
         return label.upper()
 
     def _change_row(self, change: Change) -> None:
@@ -349,7 +365,7 @@ class App(ctk.CTk):
         if change.time_from and change.time_to:
             details = [f"{change.time_from}–{change.time_to}"]
         else:  # bez godzin – numer lekcji słownie
-            details = [f"lekcja {change.lesson_no}"]
+            details = [t("lesson", number=change.lesson_no)]
         if change.teacher:
             details.append(change.teacher)
         ctk.CTkLabel(
@@ -358,11 +374,16 @@ class App(ctk.CTk):
 
     def _log(self, message: str, kind: str = "info") -> None:
         """Wiersz dziennika: godzina, znacznik (› ✓ ! ×) i treść; błędy na czerwono."""
+        entry = (f"{datetime.now():%H:%M:%S}", kind, message)
+        self._log_entries = self._log_entries[-199:] + [entry]
+        self._write_log(*entry)
+
+    def _write_log(self, time: str, kind: str, message: str) -> None:
         mark = LOG_MARKS[kind][0]
         self.log_box.configure(state="normal")
         if self.log_box.index("end-1c") != "1.0":  # nowy wiersz bez pustej linijki na końcu
             self.log_box.insert("end", "\n")
-        self.log_box.insert("end", f"{datetime.now():%H:%M:%S}  ", ("time", "line"))
+        self.log_box.insert("end", f"{time}  ", ("time", "line"))
         self.log_box.insert("end", f"{mark}  ", (kind, "line"))
         self.log_box.insert("end", message, ("error_text" if kind == "error" else "message", "line"))
         self.log_box.see("end")
@@ -370,37 +391,74 @@ class App(ctk.CTk):
 
     # ---------- formularz ----------
 
-    def _fill_form(self) -> None:
+    def _fill_form(self, login: str | None = None, webhook: str | None = None, password: str = "",
+                   minutes: int | None = None, weeks: str | None = None) -> None:
+        """Wypełnia formularz zapisanymi ustawieniami (albo tym, co było wpisane przed zmianą języka)."""
         c = self.config_data
+        login = c.login if login is None else login
+        webhook = c.webhook_url if webhook is None else webhook
         # puste pola zostawiamy w spokoju – insert("") w customtkinter chowa podpowiedź (placeholder)
-        if c.login:
-            self.login_entry.insert(0, c.login)
-        if c.webhook_url:
-            self.webhook_entry.insert(0, c.webhook_url)
-        label = next((k for k, v in INTERVALS.items() if v == c.interval_minutes), "1 godz.")
+        if login:
+            self.login_entry.insert(0, login)
+        if webhook:
+            self.webhook_entry.insert(0, webhook)
+        if password:
+            self.password_entry.insert(0, password)
+        minutes = c.interval_minutes if minutes is None else minutes
+        label = next((k for k, v in self._intervals.items() if v == minutes), t("interval_60"))
         self.interval_menu.set(label)
-        self.weeks_menu.set(str(c.weeks_ahead))
+        self.weeks_menu.set(weeks or str(c.weeks_ahead))
+
+    def _change_language(self, label: str) -> None:
+        """Zapisuje wybrany język i od razu przebudowuje okno; wpisane dane i dziennik zostają."""
+        language = next(code for code, name in i18n.LANGUAGES.items() if name == label)
+        if language == i18n.get_language():
+            return
+        form = {
+            "login": self.login_entry.get(),
+            "webhook": self.webhook_entry.get(),
+            "password": self.password_entry.get(),
+            "minutes": self._intervals.get(self.interval_menu.get()),
+            "weeks": self.weeks_menu.get(),
+        }
+        self.config_data.language = i18n.set_language(language)
+        save_config(self.config_data)
+        for child in self.winfo_children():
+            child.destroy()
+        self._build_ui()
+        self._fill_form(**form)
+        if self._job:
+            self.auto_switch.select()
+        if self._busy:
+            self.check_button.configure(state="disabled")
+        if self._update_visible and self._update_release:
+            self._show_update(self._update_release)
+        for entry in self._log_entries:
+            self._write_log(*entry)
+        self._update_status()
+        self._log(t("log_language"))
 
     def _save(self) -> bool:
         login = self.login_entry.get().strip()
         webhook = self.webhook_entry.get().strip()
         password = self.password_entry.get()
         if not login or not webhook.startswith("https://"):
-            self._log("Podaj login i poprawny adres webhooka.", "warn")
+            self._log(t("log_bad_settings"), "warn")
             return False
         self.config_data = Config(
             login=login,
             webhook_url=webhook,
-            interval_minutes=INTERVALS[self.interval_menu.get()],
+            interval_minutes=self._intervals[self.interval_menu.get()],
             weeks_ahead=int(self.weeks_menu.get()),
+            language=i18n.get_language(),
         )
         save_config(self.config_data, password or None)
         self.password_entry.delete(0, "end")
         self._show_password_placeholder()
         if not self.config_data.password:
-            self._log("Wpisz hasło — zapisze się w pęku kluczy systemu.", "warn")
+            self._log(t("log_need_password"), "warn")
             return False
-        self._log("Zapisano ustawienia.", "ok")
+        self._log(t("log_saved"), "ok")
         return True
 
     # ---------- praca w tle ----------
@@ -431,21 +489,22 @@ class App(ctk.CTk):
 
     def _test_webhook(self) -> None:
         if self._save():
-            self._log("Wysyłam wiadomość testową…")
+            self._log(t("log_sending_test"))
             self._run_in_background(
                 lambda: send_test(self.config_data.webhook_url),
-                lambda _: self._log("Wiadomość testowa wysłana na Discorda.", "ok"),
+                lambda _: self._log(t("log_test_sent"), "ok"),
             )
 
     def _check_now(self) -> None:
         if not self._save():
             return
-        self._log("Loguję się do Librusa…")
+        self._log(t("log_signing_in"))
 
         def done(result) -> None:
             new, all_changes = result
+            self._changes = all_changes
             self._show_changes(all_changes)
-            self._log(f"Nowe zmiany wysłane: {len(new)}." if new else "Nic nowego.", "ok")
+            self._log(t("log_sent_new", count=len(new)) if new else t("log_nothing_new"), "ok")
             self._last_at = datetime.now()
             self._update_status()
 
@@ -459,11 +518,11 @@ class App(ctk.CTk):
             if not self.config_data.is_complete() and not self._save():
                 self.auto_switch.deselect()
                 return
-            self._log(f"Automatyczne sprawdzanie co {self.config_data.interval_minutes} min.")
+            self._log(t("log_auto_on", minutes=self.config_data.interval_minutes))
             self._tick()
         else:
             self._update_status()
-            self._log("Automatyczne sprawdzanie wyłączone.")
+            self._log(t("log_auto_off"))
 
     def _tick(self) -> None:
         minutes = self.config_data.interval_minutes
