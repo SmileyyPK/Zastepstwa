@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmileyyPK/zastepstwa/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/zastepstwa?label=release&color=ff2a3d" alt="Latest release"></a>
+  <a href="https://github.com/SmileyyPK/Zastepstwa/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/Zastepstwa?label=release&color=ff2a3d" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-111?logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/BeautifulSoup-scraping-4B8BBE" alt="BeautifulSoup">
   <img src="https://img.shields.io/badge/Discord-webhook-5865F2?logo=discord&logoColor=white" alt="Discord">
   <img src="https://img.shields.io/badge/language-English%20%7C%20Polski-63636c" alt="English and Polish">
-  <a href="https://github.com/SmileyyPK/zastepstwa/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/zastepstwa/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/SmileyyPK/Zastepstwa/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/Zastepstwa/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
@@ -87,14 +87,14 @@ follows the app language (with Polish selected: *lekcja*, *wtorek*, *Przedmiot*�
 
 ## 📥 Download
 
-Ready-made builds, no Python required, are in [Releases](https://github.com/SmileyyPK/zastepstwa/releases/latest)
+Ready-made builds, no Python required, are in [Releases](https://github.com/SmileyyPK/Zastepstwa/releases/latest)
 and on [smileyypk.github.io](https://smileyypk.github.io):
 
 | System | File |
 |---|---|
-| macOS – Apple Silicon (M1 and newer) | [Zastepstwa-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-AppleSilicon.zip) |
-| macOS – Intel | [Zastepstwa-macOS-Intel.zip](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-macOS-Intel.zip) |
-| Windows 10 and 11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
+| macOS – Apple Silicon (M1 and newer) | [Zastepstwa-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-macOS-AppleSilicon.zip) |
+| macOS – Intel | [Zastepstwa-macOS-Intel.zip](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-macOS-Intel.zip) |
+| Windows 10 and 11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
 
 ## First launch
 
@@ -155,15 +155,15 @@ Settings are stored in `~/.zastepstwa/config.json` (the language as `"language":
 
 **Changes are no longer detected**
 - Librus has no official API for students. When it changes the timetable page layout, the parser may need
-  a fix. Report it in [Issues](https://github.com/SmileyyPK/zastepstwa/issues).
+  a fix. Report it in [Issues](https://github.com/SmileyyPK/Zastepstwa/issues).
 
 ## Build from source
 
 **Requirements:** Python 3.10+ with Tk (on macOS: `brew install python-tk@3.12`).
 
 ```bash
-git clone https://github.com/SmileyyPK/zastepstwa.git
-cd zastepstwa
+git clone https://github.com/SmileyyPK/Zastepstwa.git
+cd Zastepstwa
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m zastepstwa          # windowed app
