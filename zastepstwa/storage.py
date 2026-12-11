@@ -14,6 +14,8 @@ from pathlib import Path
 
 import keyring
 
+from .i18n import normalize
+
 APP_DIR = Path.home() / ".zastepstwa"
 CONFIG_FILE = APP_DIR / "config.json"
 SEEN_FILE = APP_DIR / "seen.json"
@@ -26,6 +28,7 @@ class Config:
     webhook_url: str = ""
     interval_minutes: int = 60
     weeks_ahead: int = 2
+    language: str = "en"  # język interfejsu: "en" (domyślnie) albo "pl"
 
     @property
     def password(self) -> str:
@@ -48,7 +51,9 @@ def load_config() -> Config:
         return Config()
     data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     known = {k: v for k, v in data.items() if k in Config.__dataclass_fields__}
-    return Config(**known)
+    config = Config(**known)
+    config.language = normalize(config.language)  # brak klucza albo nieznany język -> angielski
+    return config
 
 
 def save_config(config: Config, password: str | None = None) -> None:
