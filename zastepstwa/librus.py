@@ -8,6 +8,7 @@ Dwa sposoby logowania:
 
 from __future__ import annotations
 
+import html
 import re
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urljoin, urlparse
@@ -153,9 +154,28 @@ class LibrusClient:
                 break
             url = urljoin(response.url or PORTAL_URL, location)
             if urlparse(url).path.rstrip("/").endswith("/konto-librus/login"):
-                raise LibrusError(t("librus_bad_email_login"))
+                self._raise_login_page(url)
             response = self.session.get(url, allow_redirects=False, timeout=self.timeout)
-        raise LibrusError(t("librus_bad_email_login"))
+        # brak przekierowania z kodem: mówimy, na jakiej stronie się zatrzymało
+        title = re.search(r"<title>([^<]*)</title>", response.text or "")
+        page = f"{urlparse(response.url or '').path or '?'} ({response.status_code}"
+        page += f", {html.unescape(title.group(1)).strip()})" if title else ")"
+        raise LibrusError(t("librus_portal_stopped", page=page))
+
+    def _raise_login_page(self, url: str) -> None:
+        """Portal odesłał na stronę logowania: sprawdzamy, czy chce CAPTCHA albo podaje powód."""
+        text = self.session.get(url, timeout=self.timeout).text or ""
+        if re.search(r'id="recaptcha"|g-recaptcha', text):
+            raise LibrusError(t("librus_captcha"))
+        reasons = [
+            reason for m in re.findall(
+                r'class="[^"]*(?:invalid-feedback|form_error|error_message|alert)[^"]*"[^>]*>\s*([^<]{3,200})', text
+            ) if (reason := html.unescape(m).strip())
+        ]
+        message = t("librus_bad_email_login")
+        if reasons:
+            message += f" ({reasons[0]})"
+        raise LibrusError(message)
 
     @staticmethod
     def _json(response: requests.Response) -> dict:

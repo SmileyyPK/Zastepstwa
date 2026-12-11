@@ -84,6 +84,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "librus_bad_login": "Wrong login or password.",
         "librus_bad_email_login": "Wrong email or password for the LIBRUS account.",
         "librus_no_accounts": "No Synergia account is linked to this LIBRUS account.",
+        "librus_captcha": "Librus wants a CAPTCHA after failed attempts. Sign in once at portal.librus.pl "
+        "in a browser, then try again.",
+        "librus_portal_stopped": "LIBRUS account sign-in stopped at an unexpected page: {page}.",
         "librus_no_cookie": "Sign-in failed (no session cookie).",
         "librus_monday": "The week must start on a Monday.",
         "parse_no_timetable": "Timetable not found — the session may have expired.",
@@ -168,6 +171,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "librus_bad_login": "Błędny login lub hasło.",
         "librus_bad_email_login": "Błędny e-mail lub hasło do Konta LIBRUS.",
         "librus_no_accounts": "Do tego Konta LIBRUS nie jest podpięte żadne konto Synergii.",
+        "librus_captcha": "Librus chce CAPTCHA po nieudanych próbach. Zaloguj się raz na portal.librus.pl "
+        "w przeglądarce i spróbuj ponownie.",
+        "librus_portal_stopped": "Logowanie do Konta LIBRUS zatrzymało się na nieoczekiwanej stronie: {page}.",
         "librus_no_cookie": "Logowanie nie powiodło się (brak ciasteczka sesji).",
         "librus_monday": "Tydzień musi zaczynać się w poniedziałek.",
         "parse_no_timetable": "Nie znaleziono planu lekcji — sesja mogła wygasnąć.",

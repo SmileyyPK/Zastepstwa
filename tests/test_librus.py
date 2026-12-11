@@ -22,11 +22,12 @@ class FakeResponse:
 class FakeSession:
     """Odpowiada na zapytania jak Librus; zapisuje, co dostał."""
 
-    def __init__(self, login_location, accounts=None):
+    def __init__(self, login_location, accounts=None, login_page=""):
         self.headers = {}
         self.cookies = {}
         self.calls = []
         self.login_location = login_location
+        self.login_page = login_page
         self.accounts = accounts if accounts is not None else [{"accessToken": "SYN", "login": "1234567u"}]
 
     def get(self, url, **kwargs):
@@ -37,6 +38,10 @@ class FakeSession:
             return FakeResponse(text='<input type="hidden" name="_token" value="CSRF">')
         if url == "https://portal.librus.pl/oauth2/authorize?resume=1":
             return FakeResponse(status=302, location="app://librus?code=CODE", url=url)
+        if url == "https://portal.librus.pl/konto-librus/login":
+            return FakeResponse(text=self.login_page, url=url)
+        if url == "https://portal.librus.pl/consent":
+            return FakeResponse(text="<title>Zgody</title>", url=url)
         if url == librus.PORTAL_ACCOUNTS_URL:
             return FakeResponse(json={"accounts": self.accounts})
         if url == librus.TOKEN_LOGIN_URL.format(token="AUTO"):
@@ -80,13 +85,24 @@ class EmailSignInTest(unittest.TestCase):
 
     def test_wrong_password_redirects_back_to_login(self):
         session = FakeSession("https://portal.librus.pl/konto-librus/login")
-        with mock.patch.object(librus, "t", side_effect=lambda key: key):
+        with mock.patch.object(librus, "t", side_effect=lambda key, **kw: key):
             with self.assertRaisesRegex(LibrusError, "librus_bad_email_login"):
                 client_with(session).sign_in()
 
+    def test_captcha_on_login_page(self):
+        session = FakeSession("https://portal.librus.pl/konto-librus/login", login_page='<div id="recaptcha"></div>')
+        with mock.patch.object(librus, "t", side_effect=lambda key, **kw: key):
+            with self.assertRaisesRegex(LibrusError, "librus_captcha"):
+                client_with(session).sign_in()
+
+    def test_unexpected_page_is_named(self):
+        session = FakeSession("/consent")
+        with self.assertRaisesRegex(LibrusError, "/consent \\(200, Zgody\\)"):
+            client_with(session).sign_in()
+
     def test_no_linked_synergia_account(self):
         session = FakeSession("/oauth2/authorize?resume=1", accounts=[])
-        with mock.patch.object(librus, "t", side_effect=lambda key: key):
+        with mock.patch.object(librus, "t", side_effect=lambda key, **kw: key):
             with self.assertRaisesRegex(LibrusError, "librus_no_accounts"):
                 client_with(session).sign_in()
 
