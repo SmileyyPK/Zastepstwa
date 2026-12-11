@@ -32,7 +32,7 @@
 | Step | What you do |
 |:---:|---|
 | **1** | Create a webhook in your Discord channel and paste its URL into the app. |
-| **2** | Enter your Librus Synergia login and password and click **Save**. |
+| **2** | Enter your Librus Synergia login **or** your LIBRUS account email, the password, and click **Save**. |
 | **3** | Pick how often to check (15 min – 2 h) and click **Start**. |
 
 From then on every substitution and cancelled lesson arrives on Discord as a coloured card, and only once.
@@ -58,7 +58,7 @@ The password lives in the system keychain, not in a file.
 
 | | Feature | Description |
 |---|---|---|
-| 🔐 | **Librus sign-in** | Goes through the same login form as a browser (`requests.Session`). |
+| 🔐 | **Librus sign-in** | Synergia login (`1234567u`) or LIBRUS account email: the same sign-in a browser or the mobile app uses (`requests.Session`). |
 | 🕵️ | **Timetable reading** | `BeautifulSoup` finds lessons marked as *zastępstwo* (substitution), *odwołane* (cancelled) and so on. |
 | 💬 | **Discord notifications** | Coloured cards (embeds): day, time, subject, teacher, room. |
 | 🧠 | **No spam** | Remembers what it has already reported, so every change arrives only once. |
@@ -103,7 +103,9 @@ and on [smileyypk.github.io](https://smileyypk.github.io):
    **More info → Run anyway**.
 2. **Discord webhook.** On your server: **Edit Channel → Integrations → Webhooks → New Webhook**,
    then **Copy Webhook URL**. Paste it into the app and click **Send test**.
-3. **Sign-in.** Enter your **Synergia login** (e.g. `1234567u`) and password, then click **Save**.
+3. **Sign-in.** Enter your **Synergia login** (e.g. `1234567u`) **or** the **email of your LIBRUS account**
+   (the one used in the Librus mobile app), then the password, and click **Save**. With an email the app
+   uses the first Synergia account linked to that LIBRUS account.
 4. **macOS may ask for keychain access** when saving the password. Allow it (**Always Allow**).
 
 > 💡 Best to use a private server or a channel just for you: your timetable is your data.
@@ -125,7 +127,7 @@ On Windows set up the same thing in **Task Scheduler** (`Zastepstwa-Windows.exe 
 
 | Setting | What it does |
 |---|---|
-| **Login / Password** | Librus Synergia account. The password is stored in the system keychain. |
+| **Login / Password** | Synergia login or LIBRUS account email (anything with `@` is treated as an email). The password is stored in the system keychain. |
 | **Webhook** | Discord webhook URL that receives the notifications. |
 | **Check every** | 15 min, 30 min, 1 h or 2 h. |
 | **Weeks ahead** | How many weeks (1–3, starting with the current one) to scan. |
@@ -151,7 +153,9 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
 ## Troubleshooting
 
 **Sign-in error**
-- Check the login (with the letter at the end, e.g. `1234567u`) and password: sign in with them on the Synergia website.
+- Synergia login: check it (with the letter at the end, e.g. `1234567u`) and the password by signing in on the Synergia website.
+- LIBRUS account email: check it by signing in at portal.librus.pl. The Synergia password from school does not work here.
+- “No Synergia account is linked”: add your Synergia account to the LIBRUS account (portal or mobile app) first.
 
 **Nothing arrives on Discord**
 - Click **Send test**. If the test doesn't arrive, copy the webhook URL again.
@@ -178,7 +182,7 @@ python -m unittest -v         # tests
 Downloadable build: `pip install pyinstaller` and `python packaging/build.py`.
 
 The tests check timetable parsing on a saved Librus page (`tests/fixtures/plan_lekcji.html`),
-picking only new changes, building the Discord cards in both languages, the update checker and the
+picking only new changes, the LIBRUS-account email sign-in (with a fake Librus), building the Discord cards in both languages, the update checker and the
 translations (English default, every key in both languages, the language saved in the settings).
 
 ## Architecture
@@ -189,7 +193,7 @@ zastepstwa/
 ├── app.py        // interface (customtkinter)
 ├── ui.py         // colours, fonts and custom widgets
 ├── i18n.py       // interface texts in English and Polish
-├── librus.py     // sign-in and timetable download (requests)
+├── librus.py     // sign-in (Synergia login or LIBRUS email) and timetable download
 ├── parser.py     // reading changes from the timetable (BeautifulSoup)
 ├── checker.py    // new changes → Discord
 ├── discord.py    // webhook and embeds
@@ -209,7 +213,7 @@ zastepstwa/
                                                               └──────────────┘
 ```
 
-1. `librus.py` signs in to Librus and downloads the timetable page for the current and following weeks.
+1. `librus.py` signs in to Librus (a login goes through the Synergia form; an email goes through portal.librus.pl OAuth, takes the token of the linked Synergia account and turns it into a Synergia session) and downloads the timetable page for the current and following weeks.
 2. `parser.py` looks in `table.plan-lekcji` for cells labelled with `div.plan-lekcji-info` and reads the details
    from the tooltip (`title` attribute).
 3. `checker.py` drops what has already been reported (`~/.zastepstwa/seen.json`).
