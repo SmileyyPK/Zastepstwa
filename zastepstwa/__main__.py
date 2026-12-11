@@ -22,11 +22,29 @@ def _load_language() -> None:
         pass
 
 
-def main() -> None:
+def _save_language(code: str) -> None:
+    """SmileyyHub --language: zapisujemy jak wybór w oknie."""
+    from .storage import load_config, save_config
+
+    try:
+        config = load_config()
+    except Exception:  # uszkodzony plik ustawień: nie nadpisujemy go
+        return
+    if config.language != code:
+        config.language = code
+        save_config(config)
+
+
+def main(argv: list[str] | None = None) -> None:
+    from .hub import parse
+
+    hub = parse(sys.argv[1:] if argv is None else argv)  # SmileyyHub: --settings, --language en|pl
+    if hub.language:
+        _save_language(hub.language)
     _load_language()
     parser = argparse.ArgumentParser(prog="zastepstwa", description=t("cli_description"))
     parser.add_argument("--once", action="store_true", help=t("cli_once"))
-    args = parser.parse_args()
+    args = parser.parse_args(hub.rest)
 
     if args.once:
         from .checker import check
@@ -41,7 +59,7 @@ def main() -> None:
 
     from .app import run
 
-    run()
+    run(open_settings=hub.settings)
 
 
 if __name__ == "__main__":

@@ -122,6 +122,7 @@ class App(ctk.CTk):
         def section(number: str, title: str) -> tuple[ctk.CTkFrame, ctk.CTkFrame]:
             box = ui.card(parent)
             box.pack(fill="x", pady=(0, 12))
+            self.settings_cards.append(box)
             box.grid_columnconfigure(1, weight=1)
             head = ctk.CTkFrame(box, fg_color="transparent")
             head.grid(row=0, column=0, columnspan=2, sticky="ew", padx=20, pady=(16, 10))
@@ -135,6 +136,7 @@ class App(ctk.CTk):
             )
             widget.grid(row=r, column=1, sticky="ew", padx=(0, 20), pady=pady)
 
+        self.settings_cards: list[ctk.CTkFrame] = []
         librus, _ = section("01", t("section_librus"))
         self.login_entry = ui.entry(librus, placeholder_text=t("login_placeholder"))
         self.password_entry = ui.entry(librus, show="•", placeholder_text=t("password_placeholder"))
@@ -409,6 +411,28 @@ class App(ctk.CTk):
         self.interval_menu.set(label)
         self.weeks_menu.set(weeks or str(c.weeks_ahead))
 
+    # ---------- SmileyyHub: --settings ----------
+
+    def show_settings(self) -> None:
+        """Ustawienia są w lewej kolumnie: pokazujemy okno, podświetlamy karty i ustawiamy kursor na pierwszym
+        pustym polu (bez danych logowania aplikacja nic nie sprawdzi)."""
+        self.deiconify()
+        self.lift()
+        self.focus_force()
+        for entry in (self.login_entry, self.password_entry, self.webhook_entry):
+            if not entry.get().strip():
+                entry.focus_set()
+                break
+        self._blink_settings(6)
+
+    def _blink_settings(self, left: int) -> None:
+        color = RED if left % 2 == 0 and left > 0 else ui.LINE
+        for card in self.settings_cards:
+            if card.winfo_exists():
+                card.configure(border_color=color)
+        if left > 0:
+            self.after(260, lambda: self._blink_settings(left - 1))
+
     def _change_language(self, label: str) -> None:
         """Zapisuje wybrany język i od razu przebudowuje okno; wpisane dane i dziennik zostają."""
         language = next(code for code, name in i18n.LANGUAGES.items() if name == label)
@@ -532,5 +556,8 @@ class App(ctk.CTk):
         self._check_now()
 
 
-def run() -> None:
-    App().mainloop()
+def run(open_settings: bool = False) -> None:
+    app = App()
+    if open_settings:
+        app.after(400, app.show_settings)
+    app.mainloop()
