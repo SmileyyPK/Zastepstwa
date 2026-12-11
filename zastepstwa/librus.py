@@ -143,6 +143,23 @@ class LibrusClient:
             allow_redirects=False,
             timeout=self.timeout,
         )
+        code, response = self._follow_to_code(response)
+        if code:
+            return code
+        # Zalogowano, ale portal wysłał np. na /konto-librus/settings zamiast z powrotem do autoryzacji
+        # aplikacji. Tak jak aplikacja mobilna pytamy o autoryzację jeszcze raz, już jako zalogowani.
+        response = self.session.get(PORTAL_AUTHORIZE_URL, allow_redirects=False, timeout=self.timeout)
+        code, response = self._follow_to_code(response)
+        if code:
+            return code
+        # brak przekierowania z kodem: mówimy, na jakiej stronie się zatrzymało
+        title = re.search(r"<title>([^<]*)</title>", response.text or "")
+        page = f"{urlparse(response.url or '').path or '?'} ({response.status_code}"
+        page += f", {html.unescape(title.group(1)).strip()})" if title else ")"
+        raise LibrusError(t("librus_portal_stopped", page=page))
+
+    def _follow_to_code(self, response: requests.Response) -> tuple[str, requests.Response]:
+        """Idzie za przekierowaniami portalu, aż trafi na app://librus?code=… (zwraca kod) albo na zwykłą stronę."""
         for _ in range(MAX_REDIRECTS):
             location = response.headers.get("Location")
             if not location or response.status_code not in (301, 302, 303, 307, 308):
@@ -150,17 +167,13 @@ class LibrusClient:
             if location.startswith(PORTAL_REDIRECT):
                 code = parse_qs(urlparse(location).query).get("code", [""])[0]
                 if code:
-                    return code
+                    return code, response
                 break
             url = urljoin(response.url or PORTAL_URL, location)
             if urlparse(url).path.rstrip("/").endswith("/konto-librus/login"):
                 self._raise_login_page(url)
             response = self.session.get(url, allow_redirects=False, timeout=self.timeout)
-        # brak przekierowania z kodem: mówimy, na jakiej stronie się zatrzymało
-        title = re.search(r"<title>([^<]*)</title>", response.text or "")
-        page = f"{urlparse(response.url or '').path or '?'} ({response.status_code}"
-        page += f", {html.unescape(title.group(1)).strip()})" if title else ")"
-        raise LibrusError(t("librus_portal_stopped", page=page))
+        return "", response
 
     def _raise_login_page(self, url: str) -> None:
         """Portal odesłał na stronę logowania: sprawdzamy, czy chce CAPTCHA albo podaje powód."""
