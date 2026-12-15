@@ -160,7 +160,7 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
   “zastepstwa-librus”), so you don't have to type it again.
 - A cron job or scheduled task with the old command needs the new one: `python -m classping --once` or
   `ClassPing-Windows.exe --once`. After an in-app update the file may still be called `Zastepstwa.app` /
-  `Zastepstwa-Windows.exe`; you can rename it.
+  `Zastepstwa-Windows.exe`; you can rename it. Releases after 1.7.0 no longer include a copy under the old file name, so Zastępstwa itself won't find new versions: download ClassPing once from Releases.
 
 **Sign-in error**
 - Synergia login: check it (with the letter at the end, e.g. `1234567u`) and the password by signing in on the Synergia website.
