@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 
 import customtkinter as ctk
 
-from . import APP_NAME, REPO, __version__, i18n, ui, updates
+from . import APP_NAME, REPO, __version__, i18n, selfupdate, ui, updates
 from .checker import check
 from .discord import send_test
 from .i18n import t
@@ -34,6 +34,7 @@ class App(ctk.CTk):
 
         self.config_data = load_config()
         i18n.set_language(self.config_data.language)
+        selfupdate.language = i18n.get_language
         self._job: str | None = None
         self._next_at: datetime | None = None
         self._last_at: datetime | None = None  # tylko do wyświetlania („ostatnio 12:15”)
@@ -109,9 +110,10 @@ class App(ctk.CTk):
         self.update_text = ctk.CTkLabel(self.update_bar, text="", font=font(11, mono=True), text_color=TEXT,
                                         height=22)
         self.update_text.pack(side="left", padx=(14, 8), pady=4)
-        ctk.CTkButton(self.update_bar, text=t("download"), command=self._download_update, width=64, height=22,
-                      corner_radius=11, fg_color=RED, hover_color=ui.RED_HOVER, text_color=ui.ON_RED,
-                      font=font(11, bold=True)).pack(side="left", pady=4)
+        self.update_button = ctk.CTkButton(self.update_bar, text=selfupdate.t("install"), command=self._download_update,
+                                           width=120, height=22, corner_radius=11, fg_color=RED, hover_color=ui.RED_HOVER,
+                                           text_color=ui.ON_RED, font=font(11, bold=True))
+        self.update_button.pack(side="left", pady=4)
         ctk.CTkButton(self.update_bar, text="×", command=self._skip_update, width=22, height=22, corner_radius=11,
                       fg_color="transparent", hover_color=ui.RED_SOFT_HOVER, text_color=MUTED,
                       font=font(13, bold=True)).pack(side="left", padx=(4, 6), pady=4)
@@ -268,10 +270,33 @@ class App(ctk.CTk):
         self.update_bar.grid(row=0, column=2, rowspan=2, sticky="ne", padx=(0, 10), pady=(6, 0))
 
     def _download_update(self) -> None:
-        if self._update_release:
-            webbrowser.open(self._update_release.download_url)
-        self._update_visible = False
-        self.update_bar.grid_forget()
+        """Pobiera nową wersję, podmienia aplikację i uruchamia ją ponownie (bez możliwości: przeglądarka)."""
+        release = self._update_release
+        if not release:
+            return
+        events: list = []  # wyniki z wątku aktualizacji odbiera pętla okna
+        started = selfupdate.update_or_open(release, webbrowser.open, lambda text: events.append(("status", text)),
+                                            lambda: events.append(("quit", "")),
+                                            on_failed=lambda text: events.append(("failed", text)))
+        if not started:
+            self._update_visible = False
+            self.update_bar.grid_forget()
+            return
+        self.update_button.configure(state="disabled")
+
+        def poll() -> None:
+            while events:
+                kind, text = events.pop(0)
+                if kind == "quit":
+                    self.destroy()
+                    return
+                self.update_text.configure(text=text)
+                if kind == "failed":
+                    self.update_button.configure(state="normal")
+                    return
+            self.after(200, poll)
+
+        poll()
 
     def _skip_update(self) -> None:
         if self._update_release:
