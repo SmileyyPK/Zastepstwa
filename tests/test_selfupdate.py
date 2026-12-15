@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from zastepstwa import selfupdate
-from zastepstwa.updates import Release
+from classping import selfupdate
+from classping.updates import Release
 
 ZIP = "https://github.com/SmileyyPK/X/releases/download/v9.0.0/X-macOS-AppleSilicon.zip"
 EXE = "https://github.com/SmileyyPK/X/releases/download/v9.0.0/X-Windows.exe"

@@ -51,11 +51,11 @@ def send_changes(webhook_url: str, changes: list[Change]) -> None:
     """Wysyła zmiany w paczkach po 10 kart (embedów)."""
     for start in range(0, len(changes), EMBEDS_PER_MESSAGE):
         chunk = changes[start : start + EMBEDS_PER_MESSAGE]
-        payload = {"username": "Zastępstwa", "embeds": [build_embed(c) for c in chunk]}
+        payload = {"username": "ClassPing", "embeds": [build_embed(c) for c in chunk]}
         if start == 0:
             payload["content"] = t("discord_new_changes", count=len(changes))
         _post(webhook_url, payload)
 
 
 def send_test(webhook_url: str) -> None:
-    _post(webhook_url, {"username": "Zastępstwa", "content": t("discord_test")})
+    _post(webhook_url, {"username": "ClassPing", "content": t("discord_test")})

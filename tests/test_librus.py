@@ -1,8 +1,8 @@
 import unittest
 from unittest import mock
 
-from zastepstwa import librus
-from zastepstwa.librus import LibrusClient, LibrusError
+from classping import librus
+from classping.librus import LibrusClient, LibrusError
 
 
 class FakeResponse:

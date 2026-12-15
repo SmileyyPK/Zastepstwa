@@ -2,7 +2,7 @@
 
 Wszystko, co widzi użytkownik (okno, dziennik, błędy, wiadomości na Discordzie, wiersz poleceń),
 bierze tekst stąd przez t("klucz"). Treść z Librusa (np. „zastępstwo”, „Sala”) zostaje bez zmian.
-Język wybiera się w ustawieniach aplikacji i zapisuje w ~/.zastepstwa/config.json.
+Język wybiera się w ustawieniach aplikacji i zapisuje w ~/.classping/config.json.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ LANGUAGES = {"en": "English", "pl": "Polski"}
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
         # okno
-        "window_title": "Substitutions from Librus",
-        "app_name": "Zastępstwa",
+        "window_title": "ClassPing · Librus substitutions",
+        "app_name": "ClassPing",
         "tagline": "Checks your Librus timetable and sends new changes to Discord.",
         "status_running": "Running",
         "status_next": " · next check {time}",
@@ -93,7 +93,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # wiersz poleceń
         "cli_description": "Substitutions from Librus to Discord.",
         "cli_once": "check once without a window and exit",
-        "cli_incomplete": "Fill in the settings in the app first (python -m zastepstwa).",
+        "cli_incomplete": "Fill in the settings in the app first (python -m classping).",
         "cli_sent": "Sent {count} new changes.",
         "cli_nothing_new": "No new changes.",
         # aktualizacje
@@ -105,8 +105,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "update_failed": "Could not check for updates ({error}).",
     },
     "pl": {
-        "window_title": "Zastępstwa z Librusa",
-        "app_name": "Zastępstwa",
+        "window_title": "ClassPing · zastępstwa z Librusa",
+        "app_name": "ClassPing",
         "tagline": "Sprawdza plan lekcji w Librusie i wysyła nowe zmiany na Discorda.",
         "status_running": "Działa",
         "status_next": " · następne sprawdzenie {time}",
@@ -177,9 +177,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "librus_no_cookie": "Logowanie nie powiodło się (brak ciasteczka sesji).",
         "librus_monday": "Tydzień musi zaczynać się w poniedziałek.",
         "parse_no_timetable": "Nie znaleziono planu lekcji — sesja mogła wygasnąć.",
-        "cli_description": "Zastępstwa z Librusa na Discorda.",
+        "cli_description": "ClassPing: zastępstwa z Librusa na Discorda.",
         "cli_once": "sprawdź raz bez okna i zakończ",
-        "cli_incomplete": "Najpierw uzupełnij ustawienia w aplikacji (python -m zastepstwa).",
+        "cli_incomplete": "Najpierw uzupełnij ustawienia w aplikacji (python -m classping).",
         "cli_sent": "Wysłano {count} nowych zmian.",
         "cli_nothing_new": "Brak nowych zmian.",
         "update_no_release": "Na GitHubie nie ma jeszcze żadnego wydania.",

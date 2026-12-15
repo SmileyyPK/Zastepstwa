@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from zastepstwa.parser import ParseError, parse_changes
+from classping.parser import ParseError, parse_changes
 
 FIXTURE = (Path(__file__).parent / "fixtures" / "plan_lekcji.html").read_text(encoding="utf-8")
 

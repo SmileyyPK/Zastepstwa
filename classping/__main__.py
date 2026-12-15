@@ -1,6 +1,6 @@
 """Uruchamianie:
-    python -m zastepstwa          -> aplikacja okienkowa
-    python -m zastepstwa --once   -> jedno sprawdzenie bez okna (np. z crona)
+    python -m classping          -> aplikacja okienkowa
+    python -m classping --once   -> jedno sprawdzenie bez okna (np. z crona)
 """
 
 from __future__ import annotations
@@ -37,12 +37,14 @@ def _save_language(code: str) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     from .hub import parse
+    from .storage import migrate_legacy
 
+    migrate_legacy()  # ustawienia ze starej nazwy (~/.zastepstwa) przechodzą do ~/.classping
     hub = parse(sys.argv[1:] if argv is None else argv)  # SmileyyHub: --settings, --language en|pl
     if hub.language:
         _save_language(hub.language)
     _load_language()
-    parser = argparse.ArgumentParser(prog="zastepstwa", description=t("cli_description"))
+    parser = argparse.ArgumentParser(prog="classping", description=t("cli_description"))
     parser.add_argument("--once", action="store_true", help=t("cli_once"))
     args = parser.parse_args(hub.rest)
 

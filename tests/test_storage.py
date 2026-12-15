@@ -1,6 +1,6 @@
 import unittest
 
-from zastepstwa import storage
+from classping import storage
 
 
 class SecurityToolTest(unittest.TestCase):
@@ -25,3 +25,31 @@ class SecurityToolTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LegacyFolderTest(unittest.TestCase):
+    """Dawna nazwa (Zastępstwa): ~/.zastepstwa przechodzi do ~/.classping."""
+
+    def setUp(self) -> None:
+        import shutil
+        import tempfile
+        from pathlib import Path
+        self.base = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.base, True)
+
+    def test_moves_old_folder(self) -> None:
+        from classping.storage import migrate_legacy
+        old, new = self.base / ".zastepstwa", self.base / ".classping"
+        old.mkdir()
+        (old / "seen.json").write_text("[]", encoding="utf-8")
+        self.assertTrue(migrate_legacy(old, new))
+        self.assertFalse(old.exists())
+        self.assertEqual((new / "seen.json").read_text(encoding="utf-8"), "[]")
+
+    def test_keeps_new_folder(self) -> None:
+        from classping.storage import migrate_legacy
+        old, new = self.base / ".zastepstwa", self.base / ".classping"
+        old.mkdir()
+        new.mkdir()
+        self.assertFalse(migrate_legacy(old, new))
+        self.assertTrue(old.exists())

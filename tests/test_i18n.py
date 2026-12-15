@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from zastepstwa import i18n, storage
-from zastepstwa.i18n import t
+from classping import i18n, storage
+from classping.i18n import t
 
 
 def placeholders(text: str) -> set[str]:

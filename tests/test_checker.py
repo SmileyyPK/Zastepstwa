@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from zastepstwa.checker import upcoming_mondays
+from classping.checker import upcoming_mondays
 
 
 class CheckerTest(unittest.TestCase):

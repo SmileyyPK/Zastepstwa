@@ -1,4 +1,4 @@
-"""Ustawienia i lista już wysłanych powiadomień w ~/.zastepstwa/.
+"""Ustawienia i lista już wysłanych powiadomień w ~/.classping/.
 
 Hasło do Librusa NIE trafia do pliku — trzymamy je w pęku kluczy systemu.
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import asdict, dataclass
@@ -24,11 +25,28 @@ import keyring.errors
 
 from .i18n import normalize
 
-APP_DIR = Path.home() / ".zastepstwa"
+APP_DIR = Path.home() / ".classping"
 CONFIG_FILE = APP_DIR / "config.json"
 SEEN_FILE = APP_DIR / "seen.json"
+# Nazwy wpisów w pęku kluczy zostają z czasów nazwy Zastępstwa: tam leży już zapisane hasło do Librusa.
 KEYRING_SERVICE = "zastepstwa-librus"
 MAC_SERVICE = "zastepstwa-librus-mac"  # wpis zapisywany przez /usr/bin/security
+LEGACY_DIR = Path.home() / ".zastepstwa"  # dawna nazwa (Zastępstwa, do wersji 1.6)
+
+
+def migrate_legacy(old: Path | None = None, new: Path | None = None) -> bool:
+    """Przenosi ustawienia i listę wysłanych powiadomień ze starego folderu, jeśli nowego jeszcze nie ma."""
+    old, new = old or LEGACY_DIR, new or APP_DIR
+    if new.exists() or not old.is_dir():
+        return False
+    try:
+        old.rename(new)
+    except OSError:
+        try:
+            shutil.copytree(old, new)
+        except OSError:
+            return False
+    return True
 SECURITY = "/usr/bin/security"
 
 

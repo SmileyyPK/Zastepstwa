@@ -5,5 +5,5 @@ try:  # plik dopisuje packaging/build.py na podstawie tagu wersji
 except ImportError:
     __version__ = "1.6.0"
 
-REPO = "Zastepstwa"  # github.com/SmileyyPK/<REPO>: stąd sprawdzanie aktualizacji
-APP_NAME = "Zastepstwa"  # nazwa plików w Releases
+REPO = "ClassPing"  # github.com/SmileyyPK/<REPO>: stąd sprawdzanie aktualizacji
+APP_NAME = "ClassPing"  # nazwa plików w Releases

@@ -1,9 +1,9 @@
 import unittest
 from pathlib import Path
 
-from zastepstwa import i18n
-from zastepstwa.discord import build_embed
-from zastepstwa.parser import parse_changes
+from classping import i18n
+from classping.discord import build_embed
+from classping.parser import parse_changes
 
 FIXTURE = (Path(__file__).parent / "fixtures" / "plan_lekcji.html").read_text(encoding="utf-8")
 

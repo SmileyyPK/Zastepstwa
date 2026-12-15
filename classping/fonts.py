@@ -14,7 +14,7 @@ import ctypes.util
 import sys
 from pathlib import Path
 
-# Czcionki leżą w pakiecie: zastepstwa/assets/fonts (PyInstaller dołącza je przez --add-data)
+# Czcionki leżą w pakiecie: classping/assets/fonts (PyInstaller dołącza je przez --add-data)
 FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
 
 SANS = "Space Grotesk"

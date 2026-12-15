@@ -2,7 +2,7 @@
 import os
 import sys
 
-from zastepstwa.__main__ import main
+from classping.__main__ import main
 
 if os.environ.get("SMOKE_TEST"):  # CI: czy spakowana aplikacja ma wszystkie moduły
     import tkinter
@@ -11,12 +11,12 @@ if os.environ.get("SMOKE_TEST"):  # CI: czy spakowana aplikacja ma wszystkie mod
     import customtkinter  # noqa: F401  (wczytuje motywy z plików danych)
     import keyring
 
-    import zastepstwa.app  # noqa: F401
-    import zastepstwa.checker  # noqa: F401
-    import zastepstwa.updates  # noqa: F401
+    import classping.app  # noqa: F401
+    import classping.checker  # noqa: F401
+    import classping.updates  # noqa: F401
     import certifi
 
-    from zastepstwa import fonts, ui
+    from classping import fonts, ui
 
     backend = keyring.get_keyring()
     font_files = list(fonts.FONT_DIR.glob("*.ttf"))

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.svg" width="128" height="128" alt="Zastępstwa icon">
+  <img src="assets/icon.svg" width="128" height="128" alt="ClassPing icon">
 </p>
 
-<h1 align="center">Zastępstwa</h1>
+<h1 align="center">ClassPing</h1>
 
 <p align="center">
   <b>Substitutions and cancelled lessons from Librus, straight to your Discord.</b><br>
@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmileyyPK/Zastepstwa/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/Zastepstwa?label=release&color=ff2a3d" alt="Latest release"></a>
+  <a href="https://github.com/SmileyyPK/ClassPing/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/ClassPing?label=release&color=ff2a3d" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-111?logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/BeautifulSoup-scraping-4B8BBE" alt="BeautifulSoup">
   <img src="https://img.shields.io/badge/Discord-webhook-5865F2?logo=discord&logoColor=white" alt="Discord">
   <img src="https://img.shields.io/badge/language-English%20%7C%20Polski-63636c" alt="English and Polish">
-  <a href="https://github.com/SmileyyPK/Zastepstwa/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/Zastepstwa/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/SmileyyPK/ClassPing/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/ClassPing/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
@@ -87,14 +87,14 @@ follows the app language (with Polish selected: *lekcja*, *wtorek*, *Przedmiot*�
 
 ## 📥 Download
 
-Ready-made builds, no Python required, are in [Releases](https://github.com/SmileyyPK/Zastepstwa/releases/latest)
+Ready-made builds, no Python required, are in [Releases](https://github.com/SmileyyPK/ClassPing/releases/latest)
 and on [smileyypk.github.io](https://smileyypk.github.io):
 
 | System | File |
 |---|---|
-| macOS – Apple Silicon (M1 and newer) | [Zastepstwa-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-macOS-AppleSilicon.zip) |
-| macOS – Intel | [Zastepstwa-macOS-Intel.zip](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-macOS-Intel.zip) |
-| Windows 10 and 11 | [Zastepstwa-Windows.exe](https://github.com/SmileyyPK/Zastepstwa/releases/latest/download/Zastepstwa-Windows.exe) |
+| macOS – Apple Silicon (M1 and newer) | [ClassPing-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/ClassPing/releases/latest/download/ClassPing-macOS-AppleSilicon.zip) |
+| macOS – Intel | [ClassPing-macOS-Intel.zip](https://github.com/SmileyyPK/ClassPing/releases/latest/download/ClassPing-macOS-Intel.zip) |
+| Windows 10 and 11 | [ClassPing-Windows.exe](https://github.com/SmileyyPK/ClassPing/releases/latest/download/ClassPing-Windows.exe) |
 
 ## First launch
 
@@ -120,10 +120,10 @@ and on [smileyypk.github.io](https://smileyypk.github.io):
 Checking without a window (e.g. from cron every hour):
 
 ```cron
-0 * * * * cd ~/zastepstwa && .venv/bin/python -m zastepstwa --once
+0 * * * * cd ~/classping && .venv/bin/python -m classping --once
 ```
 
-On Windows set up the same thing in **Task Scheduler** (`Zastepstwa-Windows.exe --once`).
+On Windows set up the same thing in **Task Scheduler** (`ClassPing-Windows.exe --once`).
 
 ## Settings
 
@@ -135,7 +135,7 @@ On Windows set up the same thing in **Task Scheduler** (`Zastepstwa-Windows.exe 
 | **Weeks ahead** | How many weeks (1–3, starting with the current one) to scan. |
 | **Language** | **English** (default) or **Polski**. Applies immediately and is saved right away. |
 
-Settings are stored in `~/.zastepstwa/config.json` (the language as `"language": "en"` or `"pl"`).
+Settings are stored in `~/.classping/config.json` (the language as `"language": "en"` or `"pl"`).
 
 **Started from [SmileyyHub](https://github.com/SmileyyPK/SmileyyHub).** The hub passes `--language en|pl`
 (saved like the **Language** switch) and, for **Open full settings**, `--settings`: the window opens, the three
@@ -144,7 +144,7 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
 ## Privacy and security
 
 - 🔑 **The password** is only in the system keychain (Keychain on macOS, Credential Manager on Windows).
-- 📂 **Settings and the list of sent changes** live in `~/.zastepstwa/` with `600` permissions (only you).
+- 📂 **Settings and the list of sent changes** live in `~/.classping/` with `600` permissions (only you).
 - 🌐 **Connections:** Librus (sign-in and timetable), your Discord webhook and a single request to
   `api.github.com` for the latest app version (without any of your data). Turn off automatic update
   checks with the environment variable `SMILEYY_NO_UPDATE_CHECK=1`.
@@ -153,6 +153,14 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
 - This is not an app made by Librus.
 
 ## Troubleshooting
+
+**It used to be called Zastępstwa**
+- Version 1.7.0 renamed the app to ClassPing. On first start it moves your settings and the list of sent changes
+  from `~/.zastepstwa` to `~/.classping`. The saved password stays where it was (keychain entries
+  “zastepstwa-librus”), so you don't have to type it again.
+- A cron job or scheduled task with the old command needs the new one: `python -m classping --once` or
+  `ClassPing-Windows.exe --once`. After an in-app update the file may still be called `Zastepstwa.app` /
+  `Zastepstwa-Windows.exe`; you can rename it.
 
 **Sign-in error**
 - Synergia login: check it (with the letter at the end, e.g. `1234567u`) and the password by signing in on the Synergia website.
@@ -168,23 +176,23 @@ settings cards flash red and the cursor goes to the first empty field. `--once` 
 
 **Nothing arrives on Discord**
 - Click **Send test**. If the test doesn't arrive, copy the webhook URL again.
-- Changes that were already reported are not sent a second time. The list of sent changes is in `~/.zastepstwa/seen.json`.
+- Changes that were already reported are not sent a second time. The list of sent changes is in `~/.classping/seen.json`.
 
 **Changes are no longer detected**
 - Librus has no official API for students. When it changes the timetable page layout, the parser may need
-  a fix. Report it in [Issues](https://github.com/SmileyyPK/Zastepstwa/issues).
+  a fix. Report it in [Issues](https://github.com/SmileyyPK/ClassPing/issues).
 
 ## Build from source
 
 **Requirements:** Python 3.10+ with Tk (on macOS: `brew install python-tk@3.12`).
 
 ```bash
-git clone https://github.com/SmileyyPK/Zastepstwa.git
-cd Zastepstwa
+git clone https://github.com/SmileyyPK/ClassPing.git
+cd ClassPing
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m zastepstwa          # windowed app
-python -m zastepstwa --once   # one check without a window
+python -m classping          # windowed app
+python -m classping --once   # one check without a window
 python -m unittest -v         # tests
 ```
 
@@ -197,7 +205,7 @@ translations (English default, every key in both languages, the language saved i
 ## Architecture
 
 ```
-zastepstwa/
+classping/
 ├── __main__.py   // start: window or --once
 ├── app.py        // interface (customtkinter)
 ├── ui.py         // colours, fonts and custom widgets
@@ -226,7 +234,7 @@ zastepstwa/
 1. `librus.py` signs in to Librus (a login goes through the Synergia form; an email goes through portal.librus.pl OAuth, takes the token of the linked Synergia account and turns it into a Synergia session) and downloads the timetable page for the current and following weeks.
 2. `parser.py` looks in `table.plan-lekcji` for cells labelled with `div.plan-lekcji-info` and reads the details
    from the tooltip (`title` attribute).
-3. `checker.py` drops what has already been reported (`~/.zastepstwa/seen.json`).
+3. `checker.py` drops what has already been reported (`~/.classping/seen.json`).
 4. `discord.py` sends the new changes as embeds.
 
 Networking runs in a separate thread (`threading`), so the window doesn't freeze while checking.
@@ -251,8 +259,8 @@ git push --tags
 ## Uninstall
 
 1. Click **Stop** and close the app (also remove the cron or Task Scheduler entry, if you made one).
-2. Delete `Zastepstwa.app` from **Applications** or the `Zastepstwa-Windows.exe` file.
-3. Delete the settings: the `~/.zastepstwa` folder.
+2. Delete `ClassPing.app` from **Applications** or the `ClassPing-Windows.exe` file.
+3. Delete the settings: the `~/.classping` folder.
 4. Remove the password from the keychain: on macOS entries “zastepstwa-librus-mac” and “zastepstwa-librus”
    in Keychain Access, on Windows “zastepstwa-librus” in Credential Manager.
 

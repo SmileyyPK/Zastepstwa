@@ -2,7 +2,7 @@
 
 import unittest
 
-from zastepstwa.hub import parse
+from classping.hub import parse
 
 
 class HubArgsTest(unittest.TestCase):
@@ -44,7 +44,7 @@ class MainTest(unittest.TestCase):
         from pathlib import Path
         from unittest import mock
 
-        from zastepstwa import i18n, storage
+        from classping import i18n, storage
 
         self.tmp = tempfile.TemporaryDirectory()
         folder = Path(self.tmp.name)
@@ -58,10 +58,10 @@ class MainTest(unittest.TestCase):
     def test_hub_arguments(self):
         from unittest import mock
 
-        from zastepstwa import __main__ as entry
-        from zastepstwa.storage import load_config
+        from classping import __main__ as entry
+        from classping.storage import load_config
 
-        with mock.patch("zastepstwa.app.run") as run:
+        with mock.patch("classping.app.run") as run:
             entry.main(["--language", "pl", "--settings"])
         run.assert_called_once_with(open_settings=True)
         self.assertEqual(load_config().language, "pl")
@@ -69,9 +69,9 @@ class MainTest(unittest.TestCase):
     def test_once_still_works(self):
         from unittest import mock
 
-        from zastepstwa import __main__ as entry
+        from classping import __main__ as entry
 
-        with mock.patch("zastepstwa.app.run") as run, self.assertRaises(SystemExit):
+        with mock.patch("classping.app.run") as run, self.assertRaises(SystemExit):
             entry.main(["--once"])  # bez danych logowania: komunikat i wyjście
         run.assert_not_called()
 

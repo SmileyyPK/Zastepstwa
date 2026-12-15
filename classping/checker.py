@@ -11,7 +11,7 @@ from .librus import LibrusClient
 from .parser import Change, parse_changes
 from .storage import Config, load_seen, save_seen
 
-log = logging.getLogger("zastepstwa")
+log = logging.getLogger("classping")
 
 
 def upcoming_mondays(weeks: int, today: date | None = None) -> list[date]:
