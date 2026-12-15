@@ -66,7 +66,7 @@ The password lives in the system keychain, not in a file.
 | ⏱️ | **Automatic checks** | Every 15 min, 30 min, 1 h or 2 h while the window is open. |
 | 🔑 | **Password in the keychain** | The password goes to the system vault (macOS: `security` tool, Windows: `keyring`), never to a file or the repository. |
 | 🌍 | **English or Polish** | The interface is in English by default; switch to Polish under **Language** in the settings. |
-| 🔔 | **Update notice** | At startup and once a day it checks GitHub for a new version. If there is one, a **Download** button appears in the header. Click the version number in the footer to check right away. |
+| 🔔 | **Update notice** | At startup and once a day it checks GitHub for a new version. If there is one, **Update now** appears in the header: the app downloads it, checks it, replaces itself and opens again. Click the version number in the footer to check right away. |
 | 🤖 | **Headless mode** | `--once` for running from cron or Task Scheduler. |
 
 ## What it looks like on Discord
@@ -208,6 +208,7 @@ zastepstwa/
 ├── discord.py    // webhook and embeds
 ├── storage.py    // settings, keyring, seen.json
 └── updates.py    // update check (GitHub Releases)
+└── selfupdate.py  // one-click update: verified download, swap after quitting, restart
 ```
 
 ```
